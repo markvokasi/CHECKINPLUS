@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block title %}Home - Checkin+ Hotels{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero {
+        position: relative;
+        height: 100vh;
+        min-height: 600px;
+        background: linear-gradient(135deg, #0d1b35 0%, #1B2A4A 40%, #2a3f6e 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .hero-bg {
+        position: absolute;
+        inset: 0;
+        background-image: url('https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=1600&q=80');
+        background-size: cover;
+        background-position: center;
+        opacity: 0.35;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        color: white;
+        padding: 0 20px;
+    }
+
+    .hero-welcome {
+        font-size: 16px;
+        letter-spacing: 6px;
+        text-transform: uppercase;
+        font-weight: 300;
+        margin-bottom: 12px;
+        opacity: 0.9;
+    }
+
+    .hero-title {
+        font-family: 'Playfair Display', serif;
+        font-size: clamp(52px, 8vw, 90px);
+        font-weight: 900;
+        line-height: 0.9;
+        letter-spacing: -1px;
+        margin-bottom: 8px;
+    }
+
+    .hero-subtitle {
+        font-family: 'Playfair Display', serif;
+        font-size: clamp(18px, 3vw, 28px);
+        font-weight: 400;
+        letter-spacing: 10px;
+        margin-bottom: 24px;
+        opacity: 0.85;
+    }
+
+    .hero-desc {
+        font-size: 14px;
+        opacity: 0.75;
+        line-height: 1.8;
+        margin-bottom: 40px;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-book {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--gold);
+        color: var(--navy);
+        padding: 16px 36px;
+        font-weight: 700;
+        font-size: 14px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        text-decoration: none;
+        border-radius: 2px;
+        transition: all 0.3s;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-book:hover { background: var(--gold-light); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(201,168,76,0.4); }
+
+    .hero-scroll {
+        position: absolute;
+        bottom: 40px;
+        left: 50%;
+        transform: translateX(-50%);
+        text-align: center;
+        color: rgba(255,255,255,0.6);
+        font-size: 12px;
+        letter-spacing: 3px;
+        cursor: pointer;
+        animation: bounce 2s infinite;
+    }
+
+    .hero-scroll i { display: block; font-size: 20px; margin-top: 8px; }
+
+    @keyframes bounce {
+        0%, 100% { transform: translateX(-50%) translateY(0); }
+        50% { transform: translateX(-50%) translateY(6px); }
+    }
+
+    .rooms-section {
+        padding: 80px 80px;
+    }
+
+    .section-tagline {
+        text-align: center;
+        font-size: 14px;
+        color: var(--text-muted);
+        letter-spacing: 2px;
+        margin-bottom: 60px;
+    }
+
+    .room-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 80px;
+        align-items: center;
+        margin-bottom: 80px;
+    }
+
+    .room-row.reverse { direction: rtl; }
+    .room-row.reverse > * { direction: ltr; }
+
+    .room-info { padding: 20px 0; }
+
+    .room-divider {
+        width: 3px;
+        height: 60px;
+        background: var(--gold);
+        margin-bottom: 20px;
+    }
+
+    .room-info h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--navy);
+        margin-bottom: 16px;
+    }
+
+    .room-info p { color: var(--text-muted); line-height: 1.8; font-size: 14px; margin-bottom: 24px; }
+
+    .room-img {
+        border-radius: 4px;
+        overflow: hidden;
+        height: 300px;
+    }
+
+    .room-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+    .room-img:hover img { transform: scale(1.04); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="padding-top:0;">
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+            <p class="hero-welcome">Welcome to</p>
+            <h1 class="hero-title">CHECKIN+</h1>
+            <p class="hero-subtitle">H O T E L S</p>
+            <p class="hero-desc">
+                Sistem Reservasi Hotel Berbasis Self-Service<br>
+                Nikmati pengalaman check-in modern, cepat, aman.
+            </p>
+            <a href="/daftar-kamar" class="btn-book">
+                <i class="fas fa-calendar-alt"></i> BOOK NOW
+            </a>
+        </div>
+        <div class="hero-scroll" onclick="document.querySelector('.rooms-section').scrollIntoView({behavior:'smooth'})">
+            SCROLL <i class="fas fa-chevron-down"></i>
+        </div>
+    </section>
+
+    <!-- ROOMS SECTION -->
+    <section class="rooms-section">
+        <p class="section-tagline">All our room types are self-service</p>
+
+        <div class="room-row">
+            <div class="room-info">
+                <div class="room-divider"></div>
+                <h2>Standard</h2>
+                <p>Standard rooms consist of 5 units, equipped with a comfortable bed, air conditioning, Wi-Fi, Smart TV, and a private bathroom.</p>
+                <a href="/daftar-kamar" class="btn-book" style="font-size:12px;padding:12px 24px;">LIHAT KAMAR</a>
+            </div>
+            <div class="room-img">
+                <img src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=800&q=80" alt="Standard Room">
+            </div>
+        </div>
+
+        <div class="room-row reverse">
+            <div class="room-info">
+                <div class="room-divider"></div>
+                <h2>Suite</h2>
+                <p>Suite rooms consist of 5 units, featuring a spacious layout, premium bedding, high-speed Wi-Fi, Smart TV, minibar, and exclusive bathroom amenities.</p>
+                <a href="/daftar-kamar" class="btn-book" style="font-size:12px;padding:12px 24px;">LIHAT KAMAR</a>
+            </div>
+            <div class="room-img">
+                <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&q=80" alt="Suite Room">
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

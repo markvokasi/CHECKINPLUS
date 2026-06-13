@@ -1,0 +1,257 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Status Kamar - Admin Checkin+ Hotels{% endblock %}
+{% block page_title %}Status Kamar{% endblock %}
+
+{% block extra_css %}
+<style>
+.rooms-section{margin-bottom:28px;}
+.rooms-section-title{font-family:'Playfair Display',serif;font-size:15px;font-weight:900;color:var(--navy);margin-bottom:14px;display:flex;align-items:center;gap:8px;padding-bottom:10px;border-bottom:2px solid var(--border);}
+.rooms-section-title i{color:var(--gold);}
+
+.rooms-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:24px;}
+
+.room-card{
+    border-radius:8px;padding:22px 16px;text-align:center;
+    border:2px solid var(--border);background:white;
+    transition:all 0.2s;position:relative;box-shadow:0 2px 8px rgba(0,0,0,0.04);
+}
+.room-card.checkin{border-color:#3182CE;background:#EBF8FF;}
+.room-card.cleaning{border-color:#DD6B20;background:#FFFAF0;}
+.room-card.available{border-color:#38A169;background:#F0FFF4;}
+
+.room-number{font-family:'Playfair Display',serif;font-size:32px;font-weight:900;color:var(--navy);margin-bottom:2px;}
+.room-type-lbl{font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;}
+
+.room-status-pill{
+    display:inline-block;padding:5px 14px;border-radius:20px;font-size:11px;font-weight:700;margin-bottom:10px;letter-spacing:0.5px;
+}
+.room-card.checkin .room-status-pill{background:#bee3f8;color:#2b6cb0;}
+.room-card.cleaning .room-status-pill{background:#fed7aa;color:#c05621;}
+.room-card.available .room-status-pill{background:#c6f6d5;color:#276749;}
+
+.room-guest-info{min-height:40px;margin-bottom:14px;}
+.room-guest-info .guest-name{font-size:12px;font-weight:700;color:var(--navy);}
+.room-guest-info .guest-checkout{font-size:11px;color:var(--muted);}
+.room-guest-info .guest-code{font-size:10px;color:var(--muted);letter-spacing:1px;}
+
+.room-actions{display:flex;flex-direction:column;gap:6px;}
+.btn-to-clean{background:#ffe0b2;color:#c05621;border:none;padding:9px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;width:100%;transition:all 0.2s;letter-spacing:0.5px;}
+.btn-to-clean:hover{background:#c05621;color:white;}
+.btn-to-avail{background:#c6f6d5;color:#276749;border:none;padding:9px;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;width:100%;transition:all 0.2s;letter-spacing:0.5px;}
+.btn-to-avail:hover{background:#276749;color:white;}
+.btn-disabled{background:#f5f5f5;color:#ccc;border:none;padding:9px;border-radius:4px;font-size:11px;cursor:not-allowed;width:100%;}
+
+.legend{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:24px;}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);}
+.legend-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+
+.status-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px;}
+.sum-box{border-radius:6px;padding:16px;text-align:center;}
+.sum-box.checkin{background:#EBF8FF;border:1.5px solid #bee3f8;}
+.sum-box.cleaning{background:#FFFAF0;border:1.5px solid #fed7aa;}
+.sum-box.available{background:#F0FFF4;border:1.5px solid #c6f6d5;}
+.sum-box .sum-num{font-family:'Playfair Display',serif;font-size:28px;font-weight:900;}
+.sum-box.checkin .sum-num{color:#2b6cb0;}
+.sum-box.cleaning .sum-num{color:#c05621;}
+.sum-box.available .sum-num{color:#276749;}
+.sum-box .sum-lbl{font-size:12px;font-weight:700;margin-top:4px;}
+.sum-box.checkin .sum-lbl{color:#2b6cb0;}
+.sum-box.cleaning .sum-lbl{color:#c05621;}
+.sum-box.available .sum-lbl{color:#276749;}
+
+/* Confirm modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:999;align-items:center;justify-content:center;}
+.modal-overlay.active{display:flex;}
+.modal-box{background:white;border-radius:10px;padding:36px;max-width:440px;width:90%;}
+.modal-box h3{font-family:'Playfair Display',serif;font-size:20px;color:var(--navy);margin-bottom:10px;}
+.modal-box p{color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:8px;}
+.modal-highlight{background:#f9f5ec;border-left:3px solid var(--gold);padding:12px 16px;border-radius:4px;margin:16px 0;font-size:13px;color:var(--navy);}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;}
+.btn-confirm-modal{padding:11px 24px;background:var(--gold);color:var(--navy);border:none;font-weight:700;font-size:13px;cursor:pointer;border-radius:4px;}
+.btn-cancel-modal{padding:11px 20px;background:transparent;border:1.5px solid var(--border);color:var(--muted);font-size:13px;cursor:pointer;border-radius:4px;}
+.btn-confirm-modal:hover{background:var(--gold-light);}
+.btn-cancel-modal:hover{background:#f5f5f5;}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- SUMMARY -->
+{% set checkin_count = room_statuses | selectattr('status_kamar','equalto','Check In') | list | length %}
+{% set cleaning_count = room_statuses | selectattr('status_kamar','equalto','Menunggu Dibersihkan') | list | length %}
+{% set available_count = room_statuses | selectattr('status_kamar','equalto','Available') | list | length %}
+
+<div class="status-summary">
+    <div class="sum-box checkin">
+        <div class="sum-num">{{ checkin_count }}</div>
+        <div class="sum-lbl"><i class="fas fa-door-open"></i> Check In</div>
+    </div>
+    <div class="sum-box cleaning">
+        <div class="sum-num">{{ cleaning_count }}</div>
+        <div class="sum-lbl"><i class="fas fa-broom"></i> Menunggu Dibersihkan</div>
+    </div>
+    <div class="sum-box available">
+        <div class="sum-num">{{ available_count }}</div>
+        <div class="sum-lbl"><i class="fas fa-check-circle"></i> Available</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-title"><i class="fas fa-door-open"></i> Manajemen Status Kamar</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:20px;">Klik tombol di setiap kamar untuk mengubah statusnya. Status akan diperbarui secara otomatis ketika tamu check-in atau checkout.</p>
+
+    <!-- LEGEND -->
+    <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#3182CE;"></div> Check In — Kamar sedang dihuni</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#DD6B20;"></div> Menunggu Dibersihkan — Perlu housekeeping</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#38A169;"></div> Available — Siap dipesan</div>
+    </div>
+
+    <!-- STANDARD -->
+    <div class="rooms-section">
+        <div class="rooms-section-title"><i class="fas fa-bed"></i> Standard Rooms</div>
+        <div class="rooms-grid">
+        {% for rs in room_statuses if rs.tipe_kamar == 'Standard' %}
+            {% set cls = 'checkin' if rs.status_kamar == 'Check In' else ('cleaning' if rs.status_kamar == 'Menunggu Dibersihkan' else 'available') %}
+            <div class="room-card {{ cls }}" id="card-{{ rs.nomor_kamar }}">
+                <div class="room-number">{{ rs.nomor_kamar }}</div>
+                <div class="room-type-lbl">Standard</div>
+                <div class="room-status-pill" id="pill-{{ rs.nomor_kamar }}">
+                    {% if rs.status_kamar == 'Check In' %}Check In
+                    {% elif rs.status_kamar == 'Menunggu Dibersihkan' %}Menunggu Dibersihkan
+                    {% else %}Available{% endif %}
+                </div>
+                <div class="room-guest-info">
+                    {% if rs.nama %}
+                    <div class="guest-name"><i class="fas fa-user"></i> {{ rs.nama }}</div>
+                    <div class="guest-checkout">Checkout: {{ rs.checkout_time }}</div>
+                    <div class="guest-code">{{ rs.booking_code }}</div>
+                    {% else %}
+                    <div class="guest-checkout" style="color:#aaa;font-style:italic;">Tidak ada tamu</div>
+                    {% endif %}
+                </div>
+                <div class="room-actions">
+                    {% if rs.status_kamar == 'Check In' %}
+                        <button class="btn-disabled">✓ Sedang Dihuni</button>
+                    {% elif rs.status_kamar == 'Menunggu Dibersihkan' %}
+                        <button class="btn-to-avail" onclick="openModal('{{ rs.nomor_kamar }}','Available')"><i class="fas fa-check"></i> Tandai Available</button>
+                    {% else %}
+                        <button class="btn-to-clean" onclick="openModal('{{ rs.nomor_kamar }}','Menunggu Dibersihkan')"><i class="fas fa-broom"></i> Tandai Perlu Dibersihkan</button>
+                    {% endif %}
+                </div>
+                <div style="font-size:10px;color:var(--muted);margin-top:10px;">Update: {{ rs.updated_at }}<br>oleh: {{ rs.updated_by }}</div>
+            </div>
+        {% endfor %}
+        </div>
+    </div>
+
+    <!-- SUITE -->
+    <div class="rooms-section">
+        <div class="rooms-section-title"><i class="fas fa-star"></i> Suite Rooms</div>
+        <div class="rooms-grid">
+        {% for rs in room_statuses if rs.tipe_kamar == 'Suite' %}
+            {% set cls = 'checkin' if rs.status_kamar == 'Check In' else ('cleaning' if rs.status_kamar == 'Menunggu Dibersihkan' else 'available') %}
+            <div class="room-card {{ cls }}" id="card-{{ rs.nomor_kamar }}">
+                <div class="room-number">{{ rs.nomor_kamar }}</div>
+                <div class="room-type-lbl">Suite</div>
+                <div class="room-status-pill" id="pill-{{ rs.nomor_kamar }}">
+                    {% if rs.status_kamar == 'Check In' %}Check In
+                    {% elif rs.status_kamar == 'Menunggu Dibersihkan' %}Menunggu Dibersihkan
+                    {% else %}Available{% endif %}
+                </div>
+                <div class="room-guest-info">
+                    {% if rs.nama %}
+                    <div class="guest-name"><i class="fas fa-user"></i> {{ rs.nama }}</div>
+                    <div class="guest-checkout">Checkout: {{ rs.checkout_time }}</div>
+                    <div class="guest-code">{{ rs.booking_code }}</div>
+                    {% else %}
+                    <div class="guest-checkout" style="color:#aaa;font-style:italic;">Tidak ada tamu</div>
+                    {% endif %}
+                </div>
+                <div class="room-actions">
+                    {% if rs.status_kamar == 'Check In' %}
+                        <button class="btn-disabled">✓ Sedang Dihuni</button>
+                    {% elif rs.status_kamar == 'Menunggu Dibersihkan' %}
+                        <button class="btn-to-avail" onclick="openModal('{{ rs.nomor_kamar }}','Available')"><i class="fas fa-check"></i> Tandai Available</button>
+                    {% else %}
+                        <button class="btn-to-clean" onclick="openModal('{{ rs.nomor_kamar }}','Menunggu Dibersihkan')"><i class="fas fa-broom"></i> Tandai Perlu Dibersihkan</button>
+                    {% endif %}
+                </div>
+                <div style="font-size:10px;color:var(--muted);margin-top:10px;">Update: {{ rs.updated_at }}<br>oleh: {{ rs.updated_by }}</div>
+            </div>
+        {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="confirmModal">
+    <div class="modal-box">
+        <h3 id="modalTitle">Konfirmasi Perubahan Status</h3>
+        <p id="modalDesc">Apakah Anda yakin ingin mengubah status kamar ini?</p>
+        <div class="modal-highlight" id="modalHighlight"></div>
+        <div class="modal-actions">
+            <button class="btn-cancel-modal" onclick="closeModal()">Batal</button>
+            <button class="btn-confirm-modal" onclick="confirmUpdate()">Ya, Ubah Status</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let pendingRoom = null;
+let pendingStatus = null;
+
+function openModal(kamar, newStatus) {
+    pendingRoom = kamar;
+    pendingStatus = newStatus;
+
+    let title, desc;
+    if (newStatus === 'Available') {
+        title = '✅ Tandai Kamar Available';
+        desc = `Kamar <strong>${kamar}</strong> akan ditandai sebagai <strong>Available</strong>.`;
+    } else {
+        title = '🧹 Tandai Perlu Dibersihkan';
+        desc = `Kamar <strong>${kamar}</strong> akan ditandai sebagai <strong>Menunggu Dibersihkan</strong>.`;
+    }
+
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalDesc').innerHTML = desc;
+    document.getElementById('modalHighlight').innerHTML =
+        `Nomor Kamar: <strong>${kamar}</strong><br>Status Baru: <strong>${newStatus}</strong>`;
+    document.getElementById('confirmModal').classList.add('active');
+}
+
+function closeModal() {
+    document.getElementById('confirmModal').classList.remove('active');
+    pendingRoom = null; pendingStatus = null;
+}
+
+async function confirmUpdate() {
+    if (!pendingRoom || !pendingStatus) return;
+    const roomToUpdate = pendingRoom;
+    const statusToUpdate = pendingStatus;
+    closeModal();
+    try {
+        const res = await fetch('/admin/api/update-room-status', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({nomor_kamar: roomToUpdate, status: statusToUpdate})
+        });
+        const data = await res.json();
+        if (data.success) {
+            showToast(`Kamar ${pendingRoom} → ${pendingStatus}`, 'success');
+            setTimeout(() => location.reload(), 1200);
+        } else {
+            showToast(data.message || 'Gagal mengubah status', 'error');
+        }
+    } catch(e) {
+        showToast('Terjadi kesalahan', 'error');
+    }
+}
+
+// Auto-refresh every 30 seconds
+setInterval(() => location.reload(), 30000);
+</script>
+{% endblock %}

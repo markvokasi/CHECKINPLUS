@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+{% block title %}Data Booking - Checkin+ Hotels{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-hero { background:var(--navy); padding:100px 80px 40px; text-align:center; }
+    .page-hero h1 { font-family:'Playfair Display',serif; font-size:40px; font-weight:900; color:white; letter-spacing:4px; }
+
+    .data-section { padding:60px 80px; max-width:1000px; margin:0 auto; }
+
+    .email-form { background:#f9f5ec; padding:28px; border-left:4px solid var(--gold); margin-bottom:40px; }
+    .email-form h3 { font-family:'Playfair Display',serif; font-size:16px; color:var(--navy); margin-bottom:16px; }
+    .email-form-row { display:flex; gap:12px; }
+    .email-form input { flex:1; padding:12px 14px; border:1px solid var(--border); font-size:14px; font-family:'Lato',sans-serif; outline:none; }
+    .email-form input:focus { border-color:var(--gold); }
+    .email-form button { padding:12px 28px; background:var(--navy); color:white; border:none; font-weight:700; font-size:13px; letter-spacing:1px; cursor:pointer; }
+    .email-form button:hover { background:var(--gold); color:var(--navy); }
+
+    .section-title { font-family:'Playfair Display',serif; font-size:20px; color:var(--navy); font-weight:900; margin-bottom:20px; padding-bottom:12px; border-bottom:2px solid var(--gold); display:flex; align-items:center; gap:10px; }
+
+    .booking-card {
+        border:1px solid var(--border); border-radius:4px; margin-bottom:20px; overflow:hidden;
+        transition:box-shadow 0.2s;
+    }
+    .booking-card:hover { box-shadow:0 4px 20px rgba(0,0,0,0.08); }
+
+    .booking-card-header {
+        background:var(--navy); color:white; padding:16px 20px;
+        display:flex; align-items:center; justify-content:space-between;
+    }
+    .booking-code-display { font-family:'Playfair Display',serif; font-size:18px; font-weight:900; letter-spacing:2px; }
+    .booking-date { font-size:12px; opacity:0.6; }
+
+    .status-badge {
+        padding:5px 14px; border-radius:20px; font-size:11px; font-weight:700; letter-spacing:1px;
+        white-space:nowrap;
+    }
+    .status-menunggu { background:#fff3cd; color:#856404; }
+    .status-berhasil { background:#d4edda; color:#155724; }
+    .status-checkin { background:#cce5ff; color:#004085; }
+    .status-checkout { background:rgba(255,255,255,0.2); color:white; border:1px solid rgba(255,255,255,0.4); }
+
+    .booking-card-body { padding:20px; }
+    .booking-info-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:16px; }
+    .booking-info-item label { font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; display:block; margin-bottom:4px; }
+    .booking-info-item span { font-size:14px; color:var(--text-dark); font-weight:600; }
+
+    .booking-card-footer {
+        background:#f9f9f9; padding:12px 20px; border-top:1px solid var(--border);
+        display:flex; align-items:center; justify-content:space-between;
+    }
+    .total-label { font-size:12px; color:var(--text-muted); }
+    .total-amount { font-family:'Playfair Display',serif; font-size:20px; font-weight:900; color:var(--navy); }
+
+    .otp-mini { font-size:12px; color:var(--text-muted); }
+    .otp-mini strong { color:var(--navy); letter-spacing:2px; font-family:'Playfair Display',serif; font-size:15px; }
+
+    .timer-badge {
+        display:inline-flex; align-items:center; gap:6px;
+        background:#fff3cd; color:#856404; padding:4px 12px; border-radius:20px; font-size:12px; font-weight:700;
+    }
+    .timer-badge.urgent { background:#ffebee; color:#c62828; }
+
+    .empty-state { text-align:center; padding:80px 20px; color:var(--text-muted); }
+    .empty-state i { font-size:48px; margin-bottom:16px; display:block; opacity:0.3; }
+    .empty-state p { font-size:14px; line-height:1.8; }
+
+    .tabs { display:flex; gap:0; margin-bottom:32px; border-bottom:2px solid var(--border); }
+    .tab { padding:12px 24px; font-size:14px; font-weight:700; color:var(--text-muted); cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-2px; transition:all 0.2s; letter-spacing:0.5px; }
+    .tab.active { color:var(--navy); border-bottom-color:var(--gold); }
+    .tab:hover { color:var(--navy); }
+
+    .pay-btn { padding:8px 18px; background:var(--gold); color:var(--navy); border:none; font-size:12px; font-weight:700; cursor:pointer; border-radius:2px; text-decoration:none; display:inline-block; }
+    .pay-btn:hover { background:var(--gold-light); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="padding-top:0;">
+    <div class="page-hero"><h1>DATA BOOKING</h1></div>
+
+    <div class="data-section">
+        <div class="email-form">
+            <h3><i class="fas fa-search"></i> Cari Data Booking Anda</h3>
+            <div class="email-form-row">
+                <input type="email" id="searchEmail" placeholder="Masukkan email yang digunakan saat booking..." value="{{ email }}">
+                <button onclick="loadBookings()">CARI</button>
+            </div>
+        </div>
+
+        <div id="bookingContent" style="display:none;">
+            <div class="tabs">
+                <div class="tab active" onclick="showTab('active')">Booking Aktif</div>
+                <div class="tab" onclick="showTab('history')">Riwayat Booking</div>
+            </div>
+
+            <div id="tab-active">
+                <div class="section-title"><i class="fas fa-door-open"></i> Booking Aktif</div>
+                <div id="activeBookings"></div>
+            </div>
+
+            <div id="tab-history" style="display:none;">
+                <div class="section-title"><i class="fas fa-history"></i> Riwayat Booking</div>
+                <div id="historyBookings"></div>
+            </div>
+        </div>
+
+        <div id="loadingState" style="display:none;text-align:center;padding:60px;">
+            <i class="fas fa-spinner fa-spin" style="font-size:32px;color:var(--gold);"></i>
+            <p style="margin-top:16px;color:var(--text-muted);">Memuat data booking...</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let allBookings = [];
+
+window.onload = function() {
+    const saved = localStorage.getItem('userEmail');
+    if (saved && !document.getElementById('searchEmail').value) {
+        document.getElementById('searchEmail').value = saved;
+    }
+    if (document.getElementById('searchEmail').value) {
+        loadBookings();
+    }
+};
+
+function showTab(tab) {
+    document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', (tab==='active'&&i===0)||(tab==='history'&&i===1)));
+    document.getElementById('tab-active').style.display = tab==='active' ? 'block' : 'none';
+    document.getElementById('tab-history').style.display = tab==='history' ? 'block' : 'none';
+}
+
+async function loadBookings() {
+    const email = document.getElementById('searchEmail').value.trim();
+    if (!email) { alert('Masukkan email terlebih dahulu!'); return; }
+
+    localStorage.setItem('userEmail', email);
+    document.getElementById('loadingState').style.display = 'block';
+    document.getElementById('bookingContent').style.display = 'none';
+
+    try {
+        const res = await fetch(`/api/bookings?email=${encodeURIComponent(email)}`);
+        allBookings = await res.json();
+        document.getElementById('loadingState').style.display = 'none';
+        document.getElementById('bookingContent').style.display = 'block';
+        renderBookings();
+    } catch(e) {
+        document.getElementById('loadingState').style.display = 'none';
+        alert('Gagal memuat data. Coba lagi.');
+    }
+}
+
+function formatRp(n) { return 'Rp ' + Number(n).toLocaleString('id-ID'); }
+function formatTime(s) {
+    const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+    return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+
+function getStatusBadgeClass(status) {
+    if (status === 'Menunggu Pembayaran') return 'status-menunggu';
+    if (status === 'Pembayaran Berhasil') return 'status-berhasil';
+    if (status === 'Check In') return 'status-checkin';
+    return 'status-checkout';
+}
+
+function renderBookings() {
+    const active = allBookings.filter(b => b.status !== 'Check Out');
+    const history = allBookings.filter(b => b.status === 'Check Out');
+
+    document.getElementById('activeBookings').innerHTML = active.length ? active.map(renderCard).join('') : emptyState('Tidak ada booking aktif saat ini.');
+    document.getElementById('historyBookings').innerHTML = history.length ? history.map(renderCard).join('') : emptyState('Belum ada riwayat booking.');
+}
+
+function renderCard(b) {
+    const isUrgent = b.sisa_waktu > 0 && b.sisa_waktu <= 120;
+    const timerHtml = (b.status === 'Check In' || b.status === 'Pembayaran Berhasil') && b.sisa_waktu > 0
+        ? `<span class="timer-badge ${isUrgent?'urgent':''}" id="timer-${b.booking_code}"><i class="fas fa-clock"></i> ${formatTime(b.sisa_waktu)}</span>`
+        : '';
+
+    const payBtn = b.status === 'Menunggu Pembayaran'
+        ? `<a href="/payment/${b.booking_code}" class="pay-btn"><i class="fas fa-qrcode"></i> Bayar Sekarang</a>` : '';
+
+    return `
+    <div class="booking-card">
+        <div class="booking-card-header">
+            <div>
+                <div class="booking-code-display">${b.booking_code}</div>
+                <div class="booking-date">Dibuat: ${b.created_at}</div>
+            </div>
+            <span class="status-badge ${getStatusBadgeClass(b.status)}">${b.status}</span>
+        </div>
+        <div class="booking-card-body">
+            <div class="booking-info-grid">
+                <div class="booking-info-item">
+                    <label>Nama</label>
+                    <span>${b.nama}</span>
+                </div>
+                <div class="booking-info-item">
+                    <label>Tipe Kamar</label>
+                    <span>${b.tipe_kamar}</span>
+                </div>
+                <div class="booking-info-item">
+                    <label>Nomor Kamar</label>
+                    <span>${b.nomor_kamar}</span>
+                </div>
+                <div class="booking-info-item">
+                    <label>Check-In</label>
+                    <span>${b.checkin_date} ${b.checkin_time}</span>
+                </div>
+                <div class="booking-info-item">
+                    <label>Check-Out</label>
+                    <span>${b.checkout_time}</span>
+                </div>
+                <div class="booking-info-item">
+                    <label>Lama Menginap</label>
+                    <span>${b.lama_menginap} malam</span>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:16px;">
+                ${timerHtml}
+                <div class="otp-mini">OTP Locker: <strong>${b.otp_locker || '-'}</strong></div>
+            </div>
+        </div>
+        <div class="booking-card-footer">
+            <div>
+                <div class="total-label">Total Pembayaran</div>
+                <div class="total-amount">${formatRp(b.total_pembayaran)}</div>
+            </div>
+            ${payBtn}
+        </div>
+    </div>`;
+}
+
+function emptyState(msg) {
+    return `<div class="empty-state"><i class="fas fa-inbox"></i><p>${msg}</p></div>`;
+}
+
+// Update timers every second
+setInterval(() => {
+    allBookings.forEach(b => {
+        if (b.sisa_waktu > 0) {
+            b.sisa_waktu--;
+            const el = document.getElementById(`timer-${b.booking_code}`);
+            if (el) {
+                el.innerHTML = `<i class="fas fa-clock"></i> ${formatTime(b.sisa_waktu)}`;
+                if (b.sisa_waktu <= 120) el.classList.add('urgent');
+            }
+        }
+    });
+}, 1000);
+</script>
+{% endblock %}

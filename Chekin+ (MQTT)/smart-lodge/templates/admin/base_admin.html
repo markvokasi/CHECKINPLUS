@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin - Checkin+ Hotels{% endblock %}</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lato:wght@300;400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --navy: #1B2A4A;
+            --gold: #C9A84C;
+            --gold-light: #D4B56A;
+            --white: #fff;
+            --sidebar-w: 240px;
+            --bg: #F4F6FA;
+            --card: #fff;
+            --text: #1B2A4A;
+            --muted: #6B7897;
+            --border: #E3E8F0;
+            --red: #E53E3E;
+            --green: #38A169;
+            --orange: #DD6B20;
+            --blue: #3182CE;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--navy);
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .sidebar-logo {
+            padding: 28px 20px 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-badge {
+            background: var(--gold);
+            padding: 8px 10px;
+            border-radius: 4px;
+            font-family: 'Playfair Display', serif;
+            font-weight: 900;
+            font-size: 13px;
+            color: var(--navy);
+            line-height: 1.2;
+            text-align: center;
+        }
+
+        .logo-badge small {
+            font-size: 7px;
+            letter-spacing: 3px;
+            display: block;
+        }
+
+        .sidebar-logo span {
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            opacity: 0.85;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+            flex: 1;
+        }
+
+        .menu-label {
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.35);
+            padding: 0 20px 10px;
+            text-transform: uppercase;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 20px;
+            color: rgba(255, 255, 255, 0.65);
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.07);
+            color: white;
+        }
+
+        .menu-item.active {
+            background: rgba(201, 168, 76, 0.15);
+            color: var(--gold);
+            border-left-color: var(--gold);
+        }
+
+        .menu-item i {
+            width: 18px;
+            text-align: center;
+            font-size: 15px;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .admin-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .admin-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 14px;
+            color: var(--navy);
+        }
+
+        .admin-info p {
+            font-size: 13px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .admin-info small {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.45);
+        }
+
+        .btn-logout {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 13px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+        }
+
+        .btn-logout:hover {
+            background: rgba(229, 62, 62, 0.2);
+            color: #fc8181;
+            border-color: #fc8181;
+        }
+
+        /* MAIN */
+        .main {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* TOP BAR */
+        .topbar {
+            background: white;
+            padding: 0 32px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .topbar-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            font-weight: 900;
+            color: var(--navy);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .topbar-time {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .refresh-btn {
+            padding: 8px 16px;
+            background: var(--gold);
+            color: var(--navy);
+            border: none;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 1px;
+            border-radius: 2px;
+        }
+
+        .refresh-btn:hover {
+            background: var(--gold-light);
+        }
+
+        /* PAGE */
+        .page-content {
+            padding: 32px;
+            flex: 1;
+        }
+
+        /* CARDS */
+        .card {
+            background: var(--card);
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 16px;
+            font-weight: 900;
+            color: var(--navy);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title i {
+            color: var(--gold);
+        }
+
+        /* STAT CARDS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border-radius: 8px;
+            padding: 20px 24px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            border-left: 4px solid var(--gold);
+        }
+
+        .stat-card.red {
+            border-left-color: var(--red);
+        }
+
+        .stat-card.green {
+            border-left-color: var(--green);
+        }
+
+        .stat-card.orange {
+            border-left-color: var(--orange);
+        }
+
+        .stat-card.blue {
+            border-left-color: var(--blue);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--navy);
+        }
+
+        .stat-icon {
+            font-size: 20px;
+            color: var(--muted);
+            float: right;
+            margin-top: -4px;
+        }
+
+        /* TABLE */
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead tr {
+            background: #F8FAFD;
+        }
+
+        th {
+            padding: 12px 16px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted);
+            font-weight: 700;
+            text-align: left;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 13px 16px;
+            font-size: 13px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        tr:hover td {
+            background: #F8FAFD;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* STATUS BADGES */
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .badge-menunggu {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-berhasil {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-checkin {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .badge-checkout {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+
+        .badge-cleaning {
+            background: #ffe0b2;
+            color: #e65100;
+        }
+
+        .badge-available {
+            background: #e8f5e9;
+            color: #1b5e20;
+        }
+
+        /* FILTER BAR */
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar input,
+        .filter-bar select {
+            padding: 9px 14px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 13px;
+            font-family: 'Lato', sans-serif;
+            outline: none;
+            color: var(--text);
+            background: white;
+        }
+
+        .filter-bar input:focus,
+        .filter-bar select:focus {
+            border-color: var(--gold);
+        }
+
+        .filter-bar input {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .btn-filter {
+            padding: 9px 20px;
+            background: var(--navy);
+            color: white;
+            border: none;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-filter:hover {
+            opacity: 0.85;
+        }
+
+        .btn-reset {
+            padding: 9px 14px;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 13px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        /* ROOM GRID */
+        .rooms-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+        }
+
+        .room-card {
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid var(--border);
+            background: white;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .room-card.checkin {
+            border-color: #3182CE;
+            background: #EBF8FF;
+        }
+
+        .room-card.cleaning {
+            border-color: #DD6B20;
+            background: #FFFAF0;
+        }
+
+        .room-card.available {
+            border-color: #38A169;
+            background: #F0FFF4;
+        }
+
+        .room-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--navy);
+            margin-bottom: 4px;
+        }
+
+        .room-type {
+            font-size: 11px;
+            color: var(--muted);
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .room-status-label {
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .room-card.checkin .room-status-label {
+            color: #2b6cb0;
+        }
+
+        .room-card.cleaning .room-status-label {
+            color: #c05621;
+        }
+
+        .room-card.available .room-status-label {
+            color: #276749;
+        }
+
+        .room-guest {
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 14px;
+            min-height: 16px;
+        }
+
+        .room-actions {
+            display: flex;
+            gap: 6px;
+            flex-direction: column;
+        }
+
+        .btn-action {
+            padding: 8px 10px;
+            border: none;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: all 0.2s;
+        }
+
+        .btn-clean {
+            background: #ffe0b2;
+            color: #e65100;
+        }
+
+        .btn-clean:hover {
+            background: #e65100;
+            color: white;
+        }
+
+        .btn-avail {
+            background: #c6f6d5;
+            color: #276749;
+        }
+
+        .btn-avail:hover {
+            background: #276749;
+            color: white;
+        }
+
+        .btn-disabled {
+            background: #f5f5f5;
+            color: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: white;
+            border-radius: 8px;
+            padding: 32px;
+            max-width: 460px;
+            width: 90%;
+        }
+
+        .modal-box h3 {
+            font-family: 'Playfair Display', serif;
+            color: var(--navy);
+            margin-bottom: 12px;
+            font-size: 20px;
+        }
+
+        .modal-box p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+            margin-bottom: 24px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn-confirm {
+            padding: 10px 24px;
+            background: var(--gold);
+            color: var(--navy);
+            border: none;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .btn-cancel {
+            padding: 10px 20px;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 13px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .btn-confirm:hover {
+            background: var(--gold-light);
+        }
+
+        .btn-cancel:hover {
+            background: #f5f5f5;
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            padding: 14px 24px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+            transform: translateY(-80px);
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            background: #38A169;
+            color: white;
+        }
+
+        .toast.error {
+            background: #E53E3E;
+            color: white;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 60px;
+            color: var(--muted);
+        }
+
+        .no-data i {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 12px;
+            opacity: 0.3;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-badge">CHECKIN+<small>HOTELS</small></div>
+            <span>ADMIN PANEL</span>
+        </div>
+        <nav class="sidebar-menu">
+            <div class="menu-label">Main Menu</div>
+            <a href="/admin/dashboard" class="menu-item {% if request.endpoint=='admin_dashboard' %}active{% endif %}">
+                <i class="fas fa-chart-pie"></i> Dashboard
+            </a>
+            <a href="/admin/data-booking"
+                class="menu-item {% if request.endpoint=='admin_data_booking' %}active{% endif %}">
+                <i class="fas fa-list-alt"></i> Data Booking
+            </a>
+            <a href="/admin/room-status"
+                class="menu-item {% if request.endpoint=='admin_room_status' %}active{% endif %}">
+                <i class="fas fa-door-open"></i> Status Kamar
+            </a>
+            <a href="/admin/iot-monitor"
+                class="menu-item {% if request.endpoint=='admin_iot_monitor' %}active{% endif %}">
+                <i class="fas fa-microchip"></i> IoT Monitor
+            </a>
+            <div class="menu-label" style="margin-top:16px;">User Site</div>
+            <a href="/" target="_blank" class="menu-item">
+                <i class="fas fa-external-link-alt"></i> Buka Website User
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="admin-badge">
+                <div class="admin-avatar">A</div>
+                <div class="admin-info">
+                    <p>Administrator</p>
+                    <small>checkinplus.admin</small>
+                </div>
+            </div>
+            <a href="/admin/logout" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+        <div class="topbar">
+            <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+            <div class="topbar-right">
+                <span class="topbar-time" id="liveClock"></span>
+                <button class="refresh-btn" onclick="location.reload()"><i class="fas fa-sync-alt"></i> Refresh</button>
+            </div>
+        </div>
+        <div class="page-content">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        function showToast(msg, type = 'success') {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = `toast ${type} show`;
+            setTimeout(() => t.classList.remove('show'), 3500);
+        }
+
+        // Live clock
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('liveClock').textContent = now.toLocaleString('id-ID', {
+                weekday: 'short', day: '2-digit', month: 'short', year: 'numeric',
+                hour: '2-digit', minute: '2-digit', second: '2-digit'
+            });
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Checkin+ Hotels</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        :root{--navy:#1B2A4A;--gold:#C9A84C;}
+        body{
+            font-family:'Lato',sans-serif;min-height:100vh;
+            background:linear-gradient(135deg,#0d1b35 0%,#1B2A4A 60%,#2a3f6e 100%);
+            display:flex;align-items:center;justify-content:center;
+        }
+        .login-wrap{
+            display:grid;grid-template-columns:1fr 1fr;max-width:900px;width:90%;
+            border-radius:12px;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,0.4);
+        }
+        .login-left{
+            background:url('https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80') center/cover;
+            position:relative;padding:48px 40px;display:flex;flex-direction:column;justify-content:flex-end;
+        }
+        .login-left::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(27,42,74,0.9) 0%,rgba(27,42,74,0.3) 100%);}
+        .login-left-content{position:relative;z-index:1;}
+        .login-left h2{font-family:'Playfair Display',serif;font-size:32px;color:white;font-weight:900;margin-bottom:8px;}
+        .login-left p{color:rgba(255,255,255,0.65);font-size:13px;line-height:1.7;}
+        .logo-badge{
+            background:var(--gold);padding:8px 12px;border-radius:4px;display:inline-block;
+            font-family:'Playfair Display',serif;font-weight:900;font-size:14px;color:var(--navy);
+            margin-bottom:24px;
+        }
+        .logo-badge small{font-size:8px;letter-spacing:3px;display:block;}
+
+        .login-right{background:white;padding:48px 40px;display:flex;flex-direction:column;justify-content:center;}
+        .login-right h3{font-family:'Playfair Display',serif;font-size:24px;color:var(--navy);font-weight:900;margin-bottom:6px;}
+        .login-right p{font-size:13px;color:#666;margin-bottom:32px;}
+
+        .form-group{margin-bottom:20px;}
+        .form-group label{display:block;font-size:12px;font-weight:700;color:var(--navy);margin-bottom:6px;letter-spacing:0.5px;text-transform:uppercase;}
+        .form-group .input-wrap{position:relative;}
+        .form-group input{
+            width:100%;padding:12px 14px 12px 42px;border:1px solid #e0e0e0;border-radius:4px;
+            font-size:14px;font-family:'Lato',sans-serif;outline:none;transition:border-color 0.2s;
+        }
+        .form-group input:focus{border-color:var(--gold);}
+        .form-group .input-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#aaa;font-size:14px;}
+
+        .error-box{background:#fff5f5;border:1px solid #fc8181;color:#c53030;padding:12px 16px;border-radius:4px;font-size:13px;margin-bottom:20px;}
+        
+        .btn-login{
+            width:100%;padding:14px;background:var(--gold);color:var(--navy);border:none;
+            font-size:14px;font-weight:700;letter-spacing:2px;cursor:pointer;border-radius:4px;
+            transition:all 0.2s;
+        }
+        .btn-login:hover{background:#D4B56A;}
+
+        .login-hint{margin-top:24px;padding:14px;background:#f8f5ec;border-radius:4px;font-size:12px;color:#666;border-left:3px solid var(--gold);}
+        .login-hint strong{color:var(--navy);}
+    </style>
+</head>
+<body>
+<div class="login-wrap">
+    <div class="login-left">
+        <div class="login-left-content">
+            <div class="logo-badge">CHECKIN+<small>HOTELS</small></div>
+            <h2>Admin Panel</h2>
+            <p>Sistem manajemen reservasi hotel berbasis self-service. Kelola semua data booking dan status kamar dari satu dashboard.</p>
+        </div>
+    </div>
+    <div class="login-right">
+        <h3>Selamat Datang</h3>
+        <p>Masuk ke panel administrasi Checkin+ Hotels</p>
+
+        {% if error %}
+        <div class="error-box"><i class="fas fa-exclamation-circle"></i> {{ error }}</div>
+        {% endif %}
+
+        <form method="POST" action="/admin/login">
+            <div class="form-group">
+                <label>Username</label>
+                <div class="input-wrap">
+                    <i class="fas fa-user input-icon"></i>
+                    <input type="text" name="username" placeholder="Masukkan username" required autocomplete="off">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <div class="input-wrap">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="password" name="password" placeholder="Masukkan password" required>
+                </div>
+            </div>
+            <button type="submit" class="btn-login"><i class="fas fa-sign-in-alt"></i> MASUK</button>
+        </form>
+
+        <div class="login-hint">
+            <strong>Default Login:</strong><br>
+            Username: <strong>admin</strong> &nbsp;|&nbsp; Password: <strong>gacorbismillah</strong>
+        </div>
+    </div>
+</div>
+</body>
+</html>

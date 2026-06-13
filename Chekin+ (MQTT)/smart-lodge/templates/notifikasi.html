@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+{% block title %}Notifikasi - Checkin+ Hotels{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-hero { background:var(--navy); padding:100px 80px 40px; text-align:center; }
+    .page-hero h1 { font-family:'Playfair Display',serif; font-size:40px; font-weight:900; color:white; letter-spacing:4px; }
+
+    .notif-section { padding:60px 80px; max-width:800px; margin:0 auto; }
+
+    .email-form { background:#f9f5ec; padding:28px; border-left:4px solid var(--gold); margin-bottom:40px; }
+    .email-form h3 { font-family:'Playfair Display',serif; font-size:16px; color:var(--navy); margin-bottom:16px; }
+    .email-form-row { display:flex; gap:12px; }
+    .email-form input { flex:1; padding:12px 14px; border:1px solid var(--border); font-size:14px; font-family:'Lato',sans-serif; outline:none; }
+    .email-form input:focus { border-color:var(--gold); }
+    .email-form button { padding:12px 28px; background:var(--navy); color:white; border:none; font-weight:700; font-size:13px; letter-spacing:1px; cursor:pointer; }
+
+    .section-header { font-family:'Playfair Display',serif; font-size:24px; color:var(--navy); font-weight:900; letter-spacing:4px; text-align:center; margin-bottom:8px; }
+    .section-sub { text-align:center; font-size:14px; color:var(--text-muted); margin-bottom:40px; line-height:1.8; }
+
+    /* Checkout Warning Card */
+    .warning-card {
+        border:2px solid #ffc107; border-radius:8px; overflow:hidden;
+        margin-bottom:24px; box-shadow:0 4px 16px rgba(255,193,7,0.2);
+    }
+
+    .warning-header {
+        background:#fff3cd; padding:16px 24px;
+        display:flex; align-items:center; gap:12px;
+    }
+    .warning-header i { font-size:24px; color:#856404; }
+    .warning-header h3 { font-family:'Playfair Display',serif; font-size:18px; color:#856404; font-weight:900; flex:1; }
+    .warning-header .timer-big {
+        font-family:'Playfair Display',serif; font-size:22px; font-weight:900;
+        color:#c62828; background:white; padding:6px 16px; border-radius:4px;
+        border:2px solid #c62828;
+    }
+    @keyframes blinkWarning {
+        0% { opacity: 1; border-color: #c62828; }
+        50% { opacity: 0.5; border-color: #ff5252; background: #ffebee; }
+        100% { opacity: 1; border-color: #c62828; }
+    }
+    .warning-header .timer-big.urgent {
+        animation: blinkWarning 1s infinite;
+    }
+
+    .warning-body { background:white; padding:24px; }
+    .warn-info-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:24px; }
+    .warn-info-item label { font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; display:block; margin-bottom:4px; }
+    .warn-info-item span { font-size:15px; color:var(--text-dark); font-weight:700; }
+
+    .warning-footer {
+        background:#f9f9f9; padding:16px 24px; border-top:1px solid var(--border);
+        display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .unavail-notice { font-size:13px; color:#c62828; font-weight:600; }
+    .unavail-notice i { margin-right:4px; }
+
+    .btn-extend { padding:12px 24px; background:var(--gold); color:var(--navy); border:none; font-weight:700; font-size:13px; letter-spacing:1px; cursor:pointer; border-radius:2px; }
+    .btn-ok { padding:12px 24px; background:var(--navy); color:white; border:none; font-weight:700; font-size:13px; letter-spacing:1px; cursor:pointer; border-radius:2px; }
+    .btn-extend:hover { background:var(--gold-light); }
+    .btn-ok:hover { opacity:0.85; }
+
+    .no-warning { text-align:center; padding:80px 20px; color:var(--text-muted); }
+    .no-warning i { font-size:64px; margin-bottom:20px; display:block; color:#c8e6c9; }
+    .no-warning h3 { font-family:'Playfair Display',serif; font-size:20px; color:#388e3c; margin-bottom:8px; }
+    .no-warning p { font-size:14px; line-height:1.8; }
+
+    /* Extend Modal */
+    .extend-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:9999; align-items:center; justify-content:center; }
+    .extend-modal.active { display:flex; }
+    .extend-box { background:white; border-radius:8px; padding:40px; max-width:440px; width:90%; }
+    .extend-box h2 { font-family:'Playfair Display',serif; color:var(--navy); margin-bottom:8px; }
+    .extend-box p { color:var(--text-muted); font-size:13px; margin-bottom:24px; line-height:1.6; }
+    .extend-select { width:100%; padding:12px; border:1px solid var(--border); font-size:14px; margin-bottom:16px; }
+    .extend-total { background:#f9f5ec; padding:14px; border-left:3px solid var(--gold); margin-bottom:20px; font-size:14px; color:var(--navy); font-weight:700; }
+    .extend-actions { display:flex; gap:12px; }
+    .extend-actions button { flex:1; padding:14px; border:none; font-weight:700; font-size:13px; cursor:pointer; letter-spacing:1px; }
+    .btn-confirm-extend { background:var(--gold); color:var(--navy); }
+    .btn-cancel-extend { background:transparent; border:2px solid var(--navy)!important; color:var(--navy); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="padding-top:0;">
+    <div class="page-hero"><h1>NOTIFIKASI</h1></div>
+
+    <div class="notif-section">
+        <div class="email-form">
+            <h3><i class="fas fa-bell"></i> Cek Notifikasi Booking Anda</h3>
+            <div class="email-form-row">
+                <input type="email" id="notifEmail" placeholder="Masukkan email Anda...">
+                <button onclick="loadNotifications()">CEK</button>
+            </div>
+        </div>
+
+        <div id="notifContent">
+            <div class="section-header">PERINGATAN CHECKOUT</div>
+            <div class="section-sub" id="subMsg">Masukkan email untuk melihat notifikasi checkout Anda.</div>
+            <div id="warningList"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Extend Modal -->
+<div class="extend-modal" id="extendModal">
+    <div class="extend-box">
+        <h2><i class="fas fa-calendar-plus"></i> Perpanjang Menginap</h2>
+        <p>Pilih berapa malam Anda ingin memperpanjang masa menginap di kamar <strong id="extKamar"></strong>.</p>
+        <select class="extend-select" id="extDays" onchange="updateExtTotal()">
+            <option value="1">1 malam</option>
+            <option value="2">2 malam</option>
+            <option value="3">3 malam</option>
+        </select>
+        <div class="extend-total" id="extTotal">Total tambahan: -</div>
+        <div class="extend-actions">
+            <button class="btn-cancel-extend" onclick="closeExtendModal()">Batal</button>
+            <button class="btn-confirm-extend" onclick="confirmExtend()">Perpanjang & Bayar</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentExtendBooking = null;
+let currentExtendPrice = 0;
+let warnings = [];
+let timerIntervals = {};
+
+const PRICES = { 'Standard': 500000, 'Suite': 1500000 };
+
+window.onload = function() {
+    const saved = localStorage.getItem('userEmail');
+    if (saved) {
+        document.getElementById('notifEmail').value = saved;
+        loadNotifications();
+    }
+};
+
+function formatRp(n) { return 'Rp ' + Number(n).toLocaleString('id-ID'); }
+function formatTime(s) {
+    const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+    return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+}
+
+async function loadNotifications() {
+    const email = document.getElementById('notifEmail').value.trim();
+    if (!email) { alert('Masukkan email terlebih dahulu!'); return; }
+    localStorage.setItem('userEmail', email);
+
+    // Clear old intervals
+    Object.values(timerIntervals).forEach(clearInterval);
+    timerIntervals = {};
+
+    try {
+        const res = await fetch(`/api/check-near-checkout?email=${encodeURIComponent(email)}`);
+        warnings = await res.json();
+
+        const list = document.getElementById('warningList');
+
+        if (warnings.length === 0) {
+            document.getElementById('subMsg').textContent = 'Tidak ada notifikasi checkout yang perlu diperhatikan.';
+            list.innerHTML = `
+                <div class="no-warning">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>Semua Aman!</h3>
+                    <p>Tidak ada booking yang mendekati waktu checkout.<br>Nikmati menginap Anda di Checkin+ Hotels.</p>
+                </div>`;
+            return;
+        }
+
+        document.getElementById('subMsg').textContent = `Ada ${warnings.length} notifikasi checkout yang perlu diperhatikan!`;
+        list.innerHTML = warnings.map(w => renderWarning(w)).join('');
+
+        // Start countdown timers
+        warnings.forEach(w => {
+            timerIntervals[w.booking_code] = setInterval(() => {
+                w.sisa_waktu = Math.max(0, w.sisa_waktu - 1);
+                const el = document.getElementById(`big-timer-${w.booking_code}`);
+                if (el) {
+                    el.textContent = formatTime(w.sisa_waktu);
+                    if (w.sisa_waktu <= 120) {
+                        el.classList.add('urgent');
+                    } else {
+                        el.classList.remove('urgent');
+                    }
+                    if (w.sisa_waktu === 0) {
+                        clearInterval(timerIntervals[w.booking_code]);
+                        loadNotifications();
+                    }
+                }
+            }, 1000);
+        });
+
+    } catch(e) {
+        alert('Gagal memuat notifikasi.');
+    }
+}
+
+function renderWarning(w) {
+    const extendBtn = w.can_extend
+        ? `<button class="btn-extend" onclick="openExtendModal('${w.booking_code}','${w.nomor_kamar}')"><i class="fas fa-calendar-plus"></i> Extend Room</button>`
+        : `<span class="unavail-notice"><i class="fas fa-times-circle"></i> Kamar tidak tersedia untuk diperpanjang</span>`;
+
+    return `
+    <div class="warning-card">
+        <div class="warning-header">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h3>Dalam beberapa waktu lagi, Waktu booking kamar hotel anda habis!</h3>
+            <div class="timer-big ${w.sisa_waktu <= 120 ? 'urgent' : ''}" id="big-timer-${w.booking_code}">${formatTime(w.sisa_waktu)}</div>
+        </div>
+        <div class="warning-body">
+            <div class="warn-info-grid">
+                <div class="warn-info-item">
+                    <label>Nomor Kamar</label>
+                    <span>${w.nomor_kamar}</span>
+                </div>
+                <div class="warn-info-item">
+                    <label>Sisa Waktu</label>
+                    <span style="color:#c62828;">${formatTime(w.sisa_waktu)}</span>
+                </div>
+                <div class="warn-info-item">
+                    <label>Waktu Checkout</label>
+                    <span>${w.checkout_time}</span>
+                </div>
+            </div>
+        </div>
+        <div class="warning-footer">
+            ${extendBtn}
+            <button class="btn-ok" onclick="dismissWarning('${w.booking_code}')">OK</button>
+        </div>
+    </div>`;
+}
+
+function dismissWarning(code) {
+    clearInterval(timerIntervals[code]);
+    warnings = warnings.filter(w => w.booking_code !== code);
+    const list = document.getElementById('warningList');
+    if (warnings.length === 0) {
+        document.getElementById('subMsg').textContent = 'Tidak ada notifikasi checkout yang perlu diperhatikan.';
+        list.innerHTML = `
+            <div class="no-warning">
+                <i class="fas fa-check-circle"></i>
+                <h3>Semua Aman!</h3>
+                <p>Tidak ada booking yang mendekati waktu checkout.<br>Nikmati menginap Anda di Checkin+ Hotels.</p>
+            </div>`;
+    } else {
+        list.innerHTML = warnings.map(w => renderWarning(w)).join('');
+    }
+}
+
+function openExtendModal(bookingCode, kamar) {
+    currentExtendBooking = bookingCode;
+    document.getElementById('extKamar').textContent = kamar;
+
+    // Find tipe kamar from warnings or default
+    const w = warnings.find(x => x.booking_code === bookingCode);
+    currentExtendPrice = 500000; // default, will fetch from API
+
+    updateExtTotal();
+    document.getElementById('extendModal').classList.add('active');
+}
+
+function updateExtTotal() {
+    const days = parseInt(document.getElementById('extDays').value);
+    const total = currentExtendPrice * days;
+    document.getElementById('extTotal').textContent = `Total tambahan: ${formatRp(total)}`;
+}
+
+function closeExtendModal() {
+    document.getElementById('extendModal').classList.remove('active');
+    currentExtendBooking = null;
+}
+
+async function confirmExtend() {
+    if (!currentExtendBooking) return;
+    const days = parseInt(document.getElementById('extDays').value);
+
+    try {
+        const res = await fetch('/api/extend-booking', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({booking_code: currentExtendBooking, extra_days: days})
+        });
+        const data = await res.json();
+        if (data.success) {
+            closeExtendModal();
+            alert('Perpanjangan berhasil! Anda akan diarahkan ke halaman pembayaran.');
+            window.location.href = `/payment/${data.booking_code}`;
+        } else {
+            alert(data.message || 'Gagal memperpanjang booking.');
+        }
+    } catch(e) {
+        alert('Terjadi kesalahan. Coba lagi.');
+    }
+}
+
+// Auto-refresh every 5 minutes
+setInterval(() => {
+    const email = document.getElementById('notifEmail').value.trim();
+    if (email) loadNotifications();
+}, 300000);
+</script>
+{% endblock %}

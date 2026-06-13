@@ -1,0 +1,151 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Data Booking - Admin Checkin+ Hotels{% endblock %}
+{% block page_title %}Data Booking{% endblock %}
+
+{% block extra_css %}
+<style>
+.summary-row{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;}
+.summary-chip{padding:8px 16px;border-radius:20px;font-size:12px;font-weight:700;letter-spacing:0.5px;cursor:pointer;border:2px solid transparent;transition:all 0.2s;}
+.summary-chip.all{background:#e8eaf0;color:var(--navy);}
+.summary-chip.menunggu{background:#fff3cd;color:#856404;}
+.summary-chip.berhasil{background:#d4edda;color:#155724;}
+.summary-chip.checkin{background:#cce5ff;color:#004085;}
+.summary-chip.cleaning{background:#ffe0b2;color:#e65100;}
+.summary-chip.checkout{background:#e2e3e5;color:#383d41;}
+.summary-chip.active,.summary-chip:hover{border-color:var(--navy);}
+
+.export-btn{padding:9px 18px;background:var(--green);color:white;border:none;font-size:12px;font-weight:700;cursor:pointer;border-radius:4px;margin-left:auto;}
+.export-btn:hover{opacity:0.85;}
+
+.detail-cell{font-size:12px;line-height:1.6;}
+.detail-cell strong{display:block;font-size:13px;color:var(--navy);}
+.invoice-cell{font-family:'Playfair Display',serif;font-weight:900;letter-spacing:1px;font-size:13px;color:var(--navy);}
+
+.otp-pill{background:#1B2A4A;color:#C9A84C;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:2px;font-family:'Playfair Display',serif;}
+
+.action-btn{padding:5px 12px;border:none;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer;}
+.view-btn{background:#EBF8FF;color:#2b6cb0;}
+.view-btn:hover{background:#2b6cb0;color:white;}
+
+.count-badge{display:inline-block;background:var(--navy);color:white;border-radius:20px;padding:2px 10px;font-size:11px;font-weight:700;margin-left:6px;}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- FILTER -->
+<div class="card" style="padding:20px 24px;">
+    <form method="GET" action="/admin/data-booking">
+        <div class="filter-bar">
+            <input type="text" name="search" placeholder="&#128269; Cari nama, email, kode booking, nomor kamar..." value="{{ search }}">
+            <select name="tipe">
+                <option value="">Semua Tipe</option>
+                <option value="Standard" {% if tipe_filter=='Standard' %}selected{% endif %}>Standard</option>
+                <option value="Suite" {% if tipe_filter=='Suite' %}selected{% endif %}>Suite</option>
+            </select>
+            <select name="status">
+                <option value="">Semua Status</option>
+                <option value="Menunggu Pembayaran" {% if status_filter=='Menunggu Pembayaran' %}selected{% endif %}>Menunggu Pembayaran</option>
+                <option value="Pembayaran Berhasil" {% if status_filter=='Pembayaran Berhasil' %}selected{% endif %}>Pembayaran Berhasil</option>
+                <option value="Check In" {% if status_filter=='Check In' %}selected{% endif %}>Check In</option>
+                <option value="Menunggu Dibersihkan" {% if status_filter=='Menunggu Dibersihkan' %}selected{% endif %}>Menunggu Dibersihkan</option>
+                <option value="Check Out" {% if status_filter=='Check Out' %}selected{% endif %}>Check Out</option>
+            </select>
+            <button type="submit" class="btn-filter"><i class="fas fa-search"></i> Filter</button>
+            <a href="/admin/data-booking" class="btn-reset">Reset</a>
+            <button type="button" class="export-btn" onclick="exportCSV()"><i class="fas fa-download"></i> Export CSV</button>
+        </div>
+    </form>
+</div>
+
+<!-- RESULTS -->
+<div class="card">
+    <div class="card-title">
+        <i class="fas fa-list-alt"></i>
+        Rekap Semua Booking
+        <span class="count-badge">{{ bookings|length }} data</span>
+    </div>
+
+    {% if bookings %}
+    <div class="table-wrap">
+        <table id="bookingTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>No. Invoice</th>
+                    <th>Tamu</th>
+                    <th>Kamar</th>
+                    <th>Check-In</th>
+                    <th>Check-Out</th>
+                    <th>Lama</th>
+                    <th>Metode</th>
+                    <th>Total</th>
+                    <th>OTP</th>
+                    <th>Status</th>
+                    <th>Dibuat</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for b in bookings %}
+            <tr>
+                <td style="color:var(--muted);font-size:12px;">{{ loop.index }}</td>
+                <td class="invoice-cell">{{ b.booking_code }}</td>
+                <td class="detail-cell">
+                    <strong>{{ b.nama }}</strong>
+                    {{ b.email }}
+                </td>
+                <td class="detail-cell">
+                    <strong>{{ b.nomor_kamar }}</strong>
+                    {{ b.tipe_kamar }}
+                </td>
+                <td class="detail-cell">{{ b.checkin_date }}<br>{{ b.checkin_time }}</td>
+                <td class="detail-cell">{{ b.checkout_time }}</td>
+                <td style="text-align:center;font-weight:700;">{{ b.lama_menginap }}m</td>
+                <td>
+                    <span style="font-size:11px;background:#f0f0f0;padding:3px 8px;border-radius:4px;font-weight:700;">QRIS</span>
+                </td>
+                <td style="font-weight:700;white-space:nowrap;">Rp {{ "{:,.0f}".format(b.total_pembayaran) }}</td>
+                <td><span class="otp-pill">{{ b.otp_locker or '-' }}</span></td>
+                <td>
+                    {% if b.status == 'Menunggu Pembayaran' %}<span class="badge badge-menunggu">Menunggu Pembayaran</span>
+                    {% elif b.status == 'Pembayaran Berhasil' %}<span class="badge badge-berhasil">Pembayaran Berhasil</span>
+                    {% elif b.status == 'Check In' %}<span class="badge badge-checkin">Check In</span>
+                    {% elif b.status == 'Menunggu Dibersihkan' %}<span class="badge badge-cleaning">Menunggu Dibersihkan</span>
+                    {% else %}<span class="badge badge-checkout">Check Out</span>{% endif %}
+                </td>
+                <td class="detail-cell">{{ b.created_at }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="no-data">
+        <i class="fas fa-search"></i>
+        <p>Tidak ada data booking yang ditemukan.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function exportCSV() {
+    const table = document.getElementById('bookingTable');
+    if (!table) return;
+    let csv = [];
+    const rows = table.querySelectorAll('tr');
+    rows.forEach(row => {
+        const cols = row.querySelectorAll('td,th');
+        const rowData = Array.from(cols).map(c => '"' + c.innerText.replace(/"/g, '""').replace(/\n/g,' ') + '"');
+        csv.push(rowData.join(','));
+    });
+    const blob = new Blob([csv.join('\n')], {type:'text/csv;charset=utf-8;'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'rekap_booking_' + new Date().toISOString().split('T')[0] + '.csv';
+    a.click();
+    showToast('Data berhasil diexport!');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Daftar Kamar - Checkin+ Hotels{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero { position:relative; height:100vh; min-height:500px; background:linear-gradient(135deg,#0d1b35,#1B2A4A); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+    .hero-bg { position:absolute; inset:0; background-image:url('https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1600&q=80'); background-size:cover; background-position:center; opacity:0.35; }
+    .hero-content { position:relative; z-index:2; text-align:center; color:white; padding:0 20px; }
+    .hero-welcome { font-size:16px; letter-spacing:6px; text-transform:uppercase; font-weight:300; margin-bottom:12px; opacity:0.9; }
+    .hero-title { font-family:'Playfair Display',serif; font-size:clamp(52px,8vw,90px); font-weight:900; line-height:0.9; margin-bottom:8px; }
+    .hero-subtitle { font-family:'Playfair Display',serif; font-size:clamp(18px,3vw,28px); letter-spacing:10px; margin-bottom:24px; opacity:0.85; }
+    .hero-desc { font-size:14px; opacity:0.75; line-height:1.8; margin-bottom:40px; }
+    .btn-book { display:inline-flex; align-items:center; gap:10px; background:var(--gold); color:var(--navy); padding:16px 36px; font-weight:700; font-size:14px; letter-spacing:2px; text-transform:uppercase; text-decoration:none; border-radius:2px; transition:all 0.3s; }
+    .btn-book:hover { background:var(--gold-light); transform:translateY(-2px); }
+    .hero-scroll { position:absolute; bottom:40px; left:50%; transform:translateX(-50%); text-align:center; color:rgba(255,255,255,0.6); font-size:12px; letter-spacing:3px; cursor:pointer; animation:bounce 2s infinite; }
+    .hero-scroll i { display:block; font-size:20px; margin-top:8px; }
+    @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0);} 50%{transform:translateX(-50%) translateY(6px);} }
+
+    .rooms-section { padding:80px; }
+    .rooms-title { text-align:center; margin-bottom:8px; }
+    .rooms-title h2 { font-family:'Playfair Display',serif; font-size:28px; font-weight:900; color:var(--navy); letter-spacing:4px; }
+    .rooms-title p { color:var(--text-muted); font-size:13px; max-width:600px; margin:12px auto 0; line-height:1.8; }
+
+    .room-card { background:white; border-radius:4px; overflow:hidden; box-shadow:0 4px 24px rgba(0,0,0,0.08); margin-bottom:40px; }
+    .room-card-img { position:relative; height:360px; overflow:hidden; }
+    .room-card-img img { width:100%; height:100%; object-fit:cover; transition:transform 0.5s; }
+    .room-card:hover .room-card-img img { transform:scale(1.04); }
+    .room-card-label { position:absolute; bottom:0; left:0; right:0; background:var(--navy); color:white; text-align:center; padding:16px; font-family:'Playfair Display',serif; font-size:22px; font-weight:900; letter-spacing:6px; }
+
+    .room-card-footer { padding:20px 28px; display:flex; align-items:center; justify-content:space-between; }
+    .room-available { font-size:13px; color:var(--text-dark); font-weight:400; }
+    .room-available span { font-weight:700; }
+    .room-price { background:var(--gold); color:var(--navy); padding:8px 20px; border-radius:20px; font-size:13px; font-weight:700; white-space:nowrap; }
+
+    .room-avail-rooms { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    .room-badge {
+        padding:4px 12px; border-radius:20px; font-size:12px; font-weight:700; cursor:pointer; transition:all 0.2s;
+    }
+    .room-badge.available { background:#e8f5e9; color:#2e7d32; border:1px solid #a5d6a7; }
+    .room-badge.available:hover { background:#2e7d32; color:white; }
+    .room-badge.unavailable { background:#ffebee; color:#c62828; border:1px solid #ef9a9a; cursor:not-allowed; }
+
+    .checkout-info { font-size:12px; color:var(--text-muted); margin-top:4px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="padding-top:0;">
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+            <p class="hero-welcome">Welcome to</p>
+            <h1 class="hero-title">CHECKIN+</h1>
+            <p class="hero-subtitle">H O T E L S</p>
+            <p class="hero-desc">Sistem Reservasi Hotel Berbasis Self-Service<br>Nikmati pengalaman check-in modern, cepat, aman.</p>
+            <a href="#rooms" class="btn-book" onclick="event.preventDefault();document.getElementById('rooms').scrollIntoView({behavior:'smooth'})">
+                <i class="fas fa-calendar-alt"></i> BOOK NOW
+            </a>
+        </div>
+        <div class="hero-scroll" onclick="document.getElementById('rooms').scrollIntoView({behavior:'smooth'})">SCROLL <i class="fas fa-chevron-down"></i></div>
+    </section>
+
+    <section class="rooms-section" id="rooms">
+        <div class="rooms-title">
+            <h2>ROOMS AND RATES</h2>
+            <p>Each of our bright, light-flooded rooms come with everything you could possibly need for a comfortable stay. Comfort and contemporary design complemented by premium amenities.</p>
+        </div>
+
+        <div style="margin-top:60px;">
+            {% for tipe, info in rooms.items() %}
+            <div class="room-card">
+                <div class="room-card-img">
+                    {% if tipe == 'Standard' %}
+                    <img src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=1200&q=80" alt="Standard Room">
+                    {% else %}
+                    <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=1200&q=80" alt="Suite Room">
+                    {% endif %}
+                    <div class="room-card-label">{{ tipe | upper }}</div>
+                </div>
+                <div class="room-card-footer">
+                    <div>
+                        <div class="room-available">
+                            <strong>AVAILABLE ROOM :</strong>
+                            <div class="room-avail-rooms" id="rooms-{{ tipe }}">
+                                {% for room in info.rooms %}
+                                <span class="room-badge available" data-room="{{ room }}" data-type="{{ tipe }}" onclick="goBook('{{ room }}','{{ tipe }}',this)">
+                                    {{ room }}
+                                </span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="checkout-info"><i class="fas fa-clock"></i> Check-out: 24 jam dari waktu check-in</div>
+                    </div>
+                    <div class="room-price">Rp.{{ "{:,.0f}".format(info.price) }}/night</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function goBook(room, type, el) {
+    if (el.classList.contains('unavailable')) {
+        alert('Kamar ' + room + ' tidak tersedia saat ini.');
+        return;
+    }
+    window.location.href = `/booking?room=${room}&type=${type}`;
+}
+
+// Load real-time availability (just visual indicator, actual check is on booking page)
+async function loadAvailability() {
+    const now = new Date();
+    const dateStr = now.toISOString().split('T')[0];
+    const timeStr = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+
+    try {
+        const res = await fetch(`/api/available-rooms?checkin_date=${dateStr}&checkin_time=${timeStr}&lama_menginap=1`);
+        const data = await res.json();
+        for (const [tipe, rooms] of Object.entries(data)) {
+            for (const r of rooms) {
+                const badge = document.querySelector(`[data-room="${r.room}"][data-type="${tipe}"]`);
+                if (badge) {
+                    if (!r.available) {
+                        badge.classList.remove('available');
+                        badge.classList.add('unavailable');
+                        badge.title = 'Tidak tersedia saat ini';
+                    }
+                }
+            }
+        }
+    } catch(e) {}
+}
+loadAvailability();
+</script>
+{% endblock %}

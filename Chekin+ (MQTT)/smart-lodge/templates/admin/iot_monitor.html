@@ -1,0 +1,442 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}IoT Monitor — Admin Checkin+ Hotels{% endblock %}
+{% block page_title %}<i class="fas fa-microchip" style="color:var(--gold);margin-right:8px;"></i>IoT Monitor Real-Time{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Banner ESP32 aktif */
+.esp32-banner{background:linear-gradient(135deg,var(--navy),#2d4a8a);border-radius:10px;
+  padding:20px 28px;margin-bottom:24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;}
+.esp32-banner .room-big{font-family:'Playfair Display',serif;font-size:42px;font-weight:900;
+  color:var(--gold);line-height:1;}
+.esp32-banner .info{flex:1;}
+.esp32-banner .info p{color:rgba(255,255,255,.7);font-size:13px;margin-bottom:2px;}
+.esp32-banner .info h3{color:#fff;font-size:16px;font-weight:700;}
+.esp32-banner .pulse{width:12px;height:12px;border-radius:50%;background:#4ade80;
+  box-shadow:0 0 0 0 rgba(74,222,128,.6);animation:pulseGreen 1.5s infinite;}
+@keyframes pulseGreen{0%{box-shadow:0 0 0 0 rgba(74,222,128,.6)}70%{box-shadow:0 0 0 8px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+.standby-banner{background:#F8FAFD;border:2px dashed var(--border);border-radius:10px;
+  padding:20px 28px;margin-bottom:24px;text-align:center;color:var(--muted);}
+
+/* ── PANEL PERINTAH MQTT ───────────────────────────────────────── */
+.cmd-panel{background:#fff;border-radius:10px;padding:22px 28px;margin-bottom:24px;
+  border:2px solid var(--border);box-shadow:0 2px 12px rgba(0,0,0,.06);}
+.cmd-panel h4{font-family:'Playfair Display',serif;font-size:16px;font-weight:900;
+  color:var(--navy);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.cmd-panel h4 i{color:var(--gold);}
+.cmd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;}
+.cmd-row{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap;}
+.cmd-select{padding:9px 14px;border:1px solid var(--border);border-radius:6px;
+  font-size:13px;font-family:'Lato',sans-serif;outline:none;color:var(--text);background:#fff;
+  min-width:150px;}
+.cmd-select:focus{border-color:var(--gold);}
+.cmd-btn{padding:9px 18px;border:none;border-radius:6px;font-size:12px;font-weight:700;
+  cursor:pointer;letter-spacing:.5px;transition:all .2s;display:flex;align-items:center;gap:6px;}
+.cmd-btn.open-loker{background:#c6f6d5;color:#276749;}
+.cmd-btn.open-loker:hover{background:#276749;color:#fff;}
+.cmd-btn.lock-loker{background:#ffe0b2;color:#e65100;}
+.cmd-btn.lock-loker:hover{background:#e65100;color:#fff;}
+.cmd-btn.open-pintu{background:#cce5ff;color:#004085;}
+.cmd-btn.open-pintu:hover{background:#004085;color:#fff;}
+.cmd-btn.lock-pintu{background:#e2e3e5;color:#383d41;}
+.cmd-btn.lock-pintu:hover{background:#383d41;color:#fff;}
+.cmd-btn.reset-sys{background:#fff5f5;color:#c53030;}
+.cmd-btn.reset-sys:hover{background:#c53030;color:#fff;}
+.cmd-log{background:#F8FAFD;border:1px solid var(--border);border-radius:6px;
+  padding:10px 14px;font-size:12px;max-height:120px;overflow-y:auto;margin-top:12px;
+  font-family:monospace;color:var(--text);}
+.cmd-log .entry{padding:2px 0;border-bottom:1px solid var(--border);}
+.cmd-log .entry:last-child{border:none;}
+.cmd-log .ok{color:#276749;} .cmd-log .err{color:#c53030;}
+.cmd-log .ts{color:var(--muted);margin-right:6px;}
+
+/* Grid kartu kamar */
+.iot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;}
+.iot-card{background:#fff;border-radius:10px;padding:20px;border:2px solid var(--border);
+  box-shadow:0 2px 12px rgba(0,0,0,.06);transition:all .3s;position:relative;}
+.iot-card.active-now{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.15);}
+.iot-card.alarm{border-color:#E53E3E;animation:pulseRed 1s infinite;}
+.iot-card.offline{opacity:.55;border-style:dashed;}
+@keyframes pulseRed{0%,100%{border-color:#E53E3E}50%{border-color:#fc8181}}
+
+.active-tag{position:absolute;top:-1px;right:14px;background:var(--gold);color:var(--navy);
+  font-size:10px;font-weight:900;padding:3px 10px;border-radius:0 0 6px 6px;letter-spacing:1px;}
+
+.iot-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.iot-room{font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:var(--navy);}
+.iot-room small{font-family:'Lato',sans-serif;font-size:12px;color:var(--muted);font-weight:400;margin-left:4px;}
+.iot-rows{display:flex;flex-direction:column;gap:5px;}
+.iot-row{display:flex;justify-content:space-between;align-items:center;
+  padding:6px 10px;border-radius:6px;background:#F8FAFD;font-size:13px;}
+.iot-label{color:var(--muted);display:flex;align-items:center;gap:6px;}
+.iot-val{font-weight:700;}
+.on{color:#38A169;} .off{color:#A0AEC0;} .warn{color:#E53E3E;}
+.gas-wrap{margin-top:8px;}
+.gas-track{background:#EDF2F7;border-radius:6px;height:8px;overflow:hidden;margin-top:4px;}
+.gas-fill{height:8px;border-radius:6px;transition:width .5s;}
+.gas-ok .gas-fill{background:#38A169;} .gas-warn .gas-fill{background:#E53E3E;}
+.ts{font-size:11px;color:#A0AEC0;margin-top:10px;text-align:right;}
+.offline-msg{text-align:center;padding:20px 0;color:#A0AEC0;}
+.offline-msg i{font-size:24px;display:block;margin-bottom:6px;}
+
+.topbar-iot{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);}
+.legend span{display:flex;align-items:center;gap:6px;}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;}
+.refresh-ind{font-size:12px;color:var(--muted);}
+.refresh-ind.ok{color:#38A169;} .refresh-ind.err{color:#E53E3E;}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- BANNER ESP32 AKTIF / STANDBY -->
+<div id="esp32Banner">
+  {% set aktif_kamar = None %}
+  {% for rs in room_statuses %}
+    {% if rs.status_kamar == 'Check In' and not aktif_kamar %}
+      {% set aktif_kamar = rs.nomor_kamar %}
+    {% endif %}
+  {% endfor %}
+  {% set iot_aktif = iot_data.get(aktif_kamar or '', {}) %}
+  {% if aktif_kamar %}
+  <div class="esp32-banner" id="bannerOnline">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="pulse" id="bannerPulse"></div>
+      <div>
+        <div style="font-size:11px;color:rgba(255,255,255,.55);letter-spacing:1px;text-transform:uppercase;">ESP32 Mengontrol</div>
+        <div class="room-big" id="bannerRoom">Kamar {{ aktif_kamar }}</div>
+      </div>
+    </div>
+    <div class="info">
+      <p>Mode Loker</p>
+      <h3 id="bannerMode">{{ 'Ambil RFID' if iot_aktif.get('mode','ambil')=='ambil' else 'Kembalikan RFID' }}</h3>
+    </div>
+    <div class="info">
+      <p>RFID Sisa Waktu</p>
+      <h3 id="bannerRFID">{{ iot_aktif.rfid_sisa_dtk|default(0) }} detik</h3>
+    </div>
+    <div class="info">
+      <p>WiFi Signal</p>
+      <h3 id="bannerRSSI">{{ iot_aktif.get('wifi_rssi','—') }} dBm</h3>
+    </div>
+  </div>
+  {% else %}
+  <div class="standby-banner" id="bannerStandby">
+    <i class="fas fa-microchip" style="font-size:28px;margin-bottom:8px;opacity:.3;display:block;"></i>
+    <strong>ESP32 dalam mode Standby</strong><br>
+    <span style="font-size:13px;">Belum ada booking aktif. ESP32 akan otomatis mengontrol kamar saat ada tamu check-in.</span>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     PANEL KIRIM PERINTAH KE ESP32 via MQTT  ← BARU
+     ══════════════════════════════════════════════════════════════ -->
+<div class="cmd-panel">
+  <h4><i class="fas fa-paper-plane"></i> Kirim Perintah ke ESP32 via MQTT</h4>
+  <div class="cmd-row">
+    <label style="font-size:13px;color:var(--muted);font-weight:700;">Pilih Kamar:</label>
+    <select class="cmd-select" id="cmdKamar">
+      <option value="">— Pilih Kamar —</option>
+      {% for rs in room_statuses %}
+      <option value="{{ rs.nomor_kamar }}" {% if rs.status_kamar=='Check In' %}selected{% endif %}>
+        Kamar {{ rs.nomor_kamar }} ({{ rs.tipe_kamar }}) — {{ rs.status_kamar }}
+      </option>
+      {% endfor %}
+    </select>
+    <span style="font-size:12px;color:var(--muted);">
+      <i class="fas fa-info-circle"></i> Perintah dikirim via MQTT broker ke ESP32 secara real-time
+    </span>
+  </div>
+
+  <div class="cmd-grid">
+    <button class="cmd-btn open-loker" onclick="kirimPerintah('buka_loker')">
+      <i class="fas fa-box-open"></i> Buka Loker
+    </button>
+    <button class="cmd-btn lock-loker" onclick="kirimPerintah('kunci_loker')">
+      <i class="fas fa-box"></i> Kunci Loker
+    </button>
+    <button class="cmd-btn open-pintu" onclick="kirimPerintah('buka_pintu')">
+      <i class="fas fa-door-open"></i> Buka Pintu
+    </button>
+    <button class="cmd-btn lock-pintu" onclick="kirimPerintah('kunci_pintu')">
+      <i class="fas fa-door-closed"></i> Kunci Pintu
+    </button>
+    <button class="cmd-btn reset-sys" onclick="konfirmasiReset()">
+      <i class="fas fa-redo"></i> Reset Sistem
+    </button>
+  </div>
+
+  <div class="cmd-log" id="cmdLog">
+    <div class="entry" style="color:var(--muted);">Log perintah akan muncul di sini...</div>
+  </div>
+</div>
+
+<!-- Modal konfirmasi reset -->
+<div class="modal-overlay" id="resetModal">
+  <div class="modal-box">
+    <h3><i class="fas fa-exclamation-triangle" style="color:#E53E3E;margin-right:8px;"></i>Konfirmasi Reset</h3>
+    <p>Perintah <strong>Reset Sistem</strong> akan mereset semua state ESP32 (kunci loker, kunci pintu, matikan lampu).<br>
+    Pastikan kamar sedang tidak digunakan tamu. Lanjutkan?</p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="tutupModal('resetModal')">Batal</button>
+      <button class="btn-confirm" style="background:#E53E3E;color:#fff;" onclick="kirimPerintah('reset');tutupModal('resetModal')">
+        Ya, Reset ESP32
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="topbar-iot">
+  <div class="legend">
+    <span><div class="dot" style="background:var(--gold);"></div> Kamar yg dikontrol ESP32</span>
+    <span><div class="dot" style="background:#38A169;"></div> ON / Ada</span>
+    <span><div class="dot" style="background:#A0AEC0;"></div> OFF / Kosong</span>
+    <span><div class="dot" style="background:#E53E3E;"></div> Alarm</span>
+  </div>
+  <div>
+    <span class="refresh-ind ok" id="refreshStatus">● Auto-refresh 3 detik</span>
+    <span style="font-size:12px;color:var(--muted);margin-left:10px;" id="lastUpdate"></span>
+  </div>
+</div>
+
+<div class="iot-grid" id="iotGrid">
+{% for rs in room_statuses %}
+{% set iot = iot_data.get(rs.nomor_kamar, {}) %}
+{% set is_active = rs.status_kamar == 'Check In' %}
+<div class="iot-card {% if is_active %}active-now{% endif %} {% if iot.get('ada_asap') %}alarm{% elif not iot %}offline{% endif %}"
+     id="card-{{ rs.nomor_kamar }}">
+
+  {% if is_active %}<div class="active-tag">ESP32 AKTIF</div>{% endif %}
+
+  <div class="iot-head">
+    <div class="iot-room">{{ rs.nomor_kamar }}<small>{{ rs.tipe_kamar }}</small></div>
+    <span class="badge
+      {% if rs.status_kamar=='Available' %}badge-available
+      {% elif rs.status_kamar=='Check In' %}badge-checkin
+      {% elif 'Dibersihkan' in rs.status_kamar %}badge-cleaning
+      {% elif 'ALARM' in rs.status_kamar %}badge-menunggu
+      {% else %}badge-checkout{% endif %}"
+      id="badge-{{ rs.nomor_kamar }}">{{ rs.status_kamar }}</span>
+  </div>
+
+  {% if iot %}
+  <div class="iot-rows">
+    <div class="iot-row"><span class="iot-label"><i class="fas fa-lightbulb"></i> Lampu &amp; Kipas</span>
+      <span class="iot-val {% if iot.lampu_kipas %}on{% else %}off{% endif %}" id="lampu-{{ rs.nomor_kamar }}">
+        {{ 'NYALA ●' if iot.lampu_kipas else 'MATI ○' }}</span></div>
+    <div class="iot-row"><span class="iot-label"><i class="fas fa-door-closed"></i> Solenoid Pintu</span>
+      <span class="iot-val {% if iot.pintu_terbuka %}on{% else %}off{% endif %}" id="pintu-{{ rs.nomor_kamar }}">
+        {{ 'TERBUKA ●' if iot.pintu_terbuka else 'TERKUNCI ○' }}</span></div>
+    <div class="iot-row"><span class="iot-label"><i class="fas fa-box"></i> Solenoid Loker</span>
+      <span class="iot-val {% if iot.loker_terbuka %}on{% else %}off{% endif %}" id="loker-{{ rs.nomor_kamar }}">
+        {{ 'TERBUKA ●' if iot.loker_terbuka else 'TERKUNCI ○' }}</span></div>
+    <div class="iot-row"><span class="iot-label"><i class="fas fa-id-card"></i> RFID</span>
+      <span class="iot-val {% if iot.rfid_aktif %}on{% else %}off{% endif %}" id="rfid-{{ rs.nomor_kamar }}">
+        {% if iot.rfid_aktif %}Aktif · {{ iot.rfid_sisa_dtk }}s{% else %}Tidak Aktif{% endif %}</span></div>
+    <div class="iot-row"><span class="iot-label"><i class="fas fa-eye"></i> PIR Loker</span>
+      <span class="iot-val {% if iot.pir_loker %}on{% else %}off{% endif %}" id="pirloker-{{ rs.nomor_kamar }}">
+        {{ 'Ada Kartu' if iot.pir_loker else 'Kosong' }}</span></div>
+    <div class="iot-row"><span class="iot-label"><i class="fas fa-eye"></i> PIR Slot</span>
+      <span class="iot-val {% if iot.pir_slot %}on{% else %}off{% endif %}" id="pirslot-{{ rs.nomor_kamar }}">
+        {{ 'Ada Kartu' if iot.pir_slot else 'Tidak Ada' }}</span></div>
+    <div class="iot-row"><span class="iot-label"><i class="fas fa-wifi"></i> WiFi RSSI</span>
+      <span class="iot-val" id="rssi-{{ rs.nomor_kamar }}">{{ iot.wifi_rssi }} dBm</span></div>
+    <div class="iot-row"><span class="iot-label"><i class="fas fa-cog"></i> Mode Loker</span>
+      <span class="iot-val" id="mode-{{ rs.nomor_kamar }}">
+        {{ 'Ambil RFID' if iot.mode=='ambil' else 'Kembalikan RFID' }}</span></div>
+    {% set pct = [iot.nilai_gas * 100 // 4095, 100]|min %}
+    <div class="gas-wrap {% if iot.ada_asap %}gas-warn{% else %}gas-ok{% endif %}" id="gasbar-{{ rs.nomor_kamar }}">
+      <div class="iot-row" style="background:transparent;padding:4px 10px 0;">
+        <span class="iot-label"><i class="fas fa-fire"></i> Gas/Asap (ADC)</span>
+        <span class="iot-val {% if iot.ada_asap %}warn{% else %}on{% endif %}" id="gas-{{ rs.nomor_kamar }}">
+          {{ iot.nilai_gas }} / {{ iot.ambang_gas }}{% if iot.ada_asap %} ⚠ ALARM!{% endif %}</span>
+      </div>
+      <div class="gas-track"><div class="gas-fill" id="gasfill-{{ rs.nomor_kamar }}" style="width:{{ pct }}%"></div></div>
+    </div>
+  </div>
+  <div class="ts" id="ts-{{ rs.nomor_kamar }}">Update: {{ iot.updated_at }}</div>
+  {% else %}
+  <div class="offline-msg">
+    <i class="fas fa-plug"></i>
+    {% if is_active %}ESP32 belum kirim data<br><small>Pastikan ESP32 menyala</small>
+    {% else %}Offline / Tidak ada ESP32{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// ── Kirim perintah ke ESP32 via MQTT (lewat endpoint Flask) ──────────
+async function kirimPerintah(cmd) {
+  const kamar = document.getElementById('cmdKamar').value;
+  if (!kamar) {
+    showToast('Pilih kamar dulu!', 'error');
+    return;
+  }
+
+  const btnMap = {
+    'buka_loker' : 'Buka Loker',
+    'kunci_loker': 'Kunci Loker',
+    'buka_pintu' : 'Buka Pintu',
+    'kunci_pintu': 'Kunci Pintu',
+    'reset'      : 'Reset Sistem',
+  };
+
+  try {
+    const res  = await fetch('/admin/api/send-command', {
+      method : 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body   : JSON.stringify({nomor_kamar: kamar, cmd})
+    });
+    const data = await res.json();
+
+    // Tambah ke log
+    const log    = document.getElementById('cmdLog');
+    const entry  = document.createElement('div');
+    const now    = new Date().toLocaleTimeString('id-ID');
+    entry.className = 'entry ' + (data.success ? 'ok' : 'err');
+    entry.innerHTML = `<span class="ts">[${now}]</span>`
+      + (data.success
+        ? `✓ Perintah <strong>${btnMap[cmd]}</strong> dikirim ke Kamar <strong>${kamar}</strong> via MQTT`
+        : `✕ Gagal: ${data.message || 'Error tidak diketahui'}`);
+    // Hapus placeholder jika masih ada
+    if (log.children.length === 1 && log.children[0].style.color) log.innerHTML = '';
+    log.prepend(entry);
+
+    showToast(data.success
+      ? `Perintah "${btnMap[cmd]}" dikirim ke Kamar ${kamar}`
+      : `Gagal: ${data.message}`,
+      data.success ? 'success' : 'error'
+    );
+  } catch(e) {
+    showToast('Koneksi ke server gagal', 'error');
+  }
+}
+
+function konfirmasiReset() {
+  const kamar = document.getElementById('cmdKamar').value;
+  if (!kamar) { showToast('Pilih kamar dulu!', 'error'); return; }
+  document.getElementById('resetModal').classList.add('active');
+}
+
+function tutupModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+
+// ── Auto-refresh IoT data tiap 3 detik ───────────────────────────────
+async function refreshIoT() {
+  try {
+    const [iotRes, rsRes, aktifRes] = await Promise.all([
+      fetch('/admin/api/iot-status'),
+      fetch('/admin/api/room-statuses'),
+      fetch('/admin/api/kamar-aktif-esp32')
+    ]);
+    const iotRows = await iotRes.json();
+    const rsRows  = await rsRes.json();
+    const aktif   = await aktifRes.json();
+
+    const iot = {}; iotRows.forEach(r => iot[r.nomor_kamar] = r);
+    const rs  = {}; rsRows.forEach(r  => rs[r.nomor_kamar]  = r);
+
+    // Update banner ESP32
+    const bannerDiv = document.getElementById('esp32Banner');
+    if (bannerDiv) {
+      if (aktif.ada_booking) {
+        bannerDiv.innerHTML = `
+          <div class="esp32-banner">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div class="pulse"></div>
+              <div>
+                <div style="font-size:11px;color:rgba(255,255,255,.55);letter-spacing:1px;text-transform:uppercase;">ESP32 Mengontrol</div>
+                <div class="room-big">Kamar ${aktif.nomor_kamar}</div>
+              </div>
+            </div>
+            <div class="info"><p>Tamu</p><h3>${aktif.nama}</h3></div>
+            <div class="info"><p>Checkout</p><h3>${aktif.checkout_time}</h3></div>
+            <div class="info"><p>Status</p><h3>${aktif.status}</h3></div>
+          </div>`;
+      } else {
+        bannerDiv.innerHTML = `<div class="standby-banner">
+          <i class="fas fa-microchip" style="font-size:28px;margin-bottom:8px;opacity:.3;display:block;"></i>
+          <strong>ESP32 dalam mode Standby</strong><br>
+          <span style="font-size:13px;">Belum ada booking aktif.</span></div>`;
+      }
+    }
+
+    // Update semua kartu kamar
+    Object.keys(iot).forEach(k => {
+      const d    = iot[k];
+      const card = document.getElementById('card-'+k);
+      if (!card) return;
+
+      const isActive = aktif.ada_booking && aktif.nomor_kamar === k;
+      card.classList.toggle('active-now', isActive);
+      card.classList.toggle('alarm', !!d.ada_asap);
+      card.classList.remove('offline');
+
+      const oldTag = card.querySelector('.active-tag');
+      if (oldTag) oldTag.remove();
+      if (isActive) {
+        const tag = document.createElement('div');
+        tag.className = 'active-tag'; tag.textContent = 'ESP32 AKTIF';
+        card.prepend(tag);
+      }
+
+      // Badge status
+      const b = document.getElementById('badge-'+k);
+      const r = rs[k] || {};
+      if (b) {
+        const txt = r.status_kamar || '';
+        let cls = 'badge-checkout';
+        if (txt==='Available') cls='badge-available';
+        else if (txt==='Check In') cls='badge-checkin';
+        else if (txt.includes('Dibersih')) cls='badge-cleaning';
+        else if (txt.includes('ALARM')) cls='badge-menunggu';
+        b.className='badge '+cls; b.textContent=txt;
+      }
+
+      const set = (id, val, cls) => {
+        const el = document.getElementById(id+'-'+k);
+        if (!el) return;
+        el.textContent = val;
+        if (cls !== undefined) el.className = 'iot-val '+cls;
+      };
+      set('lampu',    d.lampu_kipas?'NYALA ●':'MATI ○',         d.lampu_kipas?'on':'off');
+      set('pintu',    d.pintu_terbuka?'TERBUKA ●':'TERKUNCI ○', d.pintu_terbuka?'on':'off');
+      set('loker',    d.loker_terbuka?'TERBUKA ●':'TERKUNCI ○', d.loker_terbuka?'on':'off');
+      set('rfid',     d.rfid_aktif?`Aktif · ${d.rfid_sisa_dtk}s`:'Tidak Aktif', d.rfid_aktif?'on':'off');
+      set('pirloker', d.pir_loker?'Ada Kartu':'Kosong',         d.pir_loker?'on':'off');
+      set('pirslot',  d.pir_slot?'Ada Kartu':'Tidak Ada',       d.pir_slot?'on':'off');
+      set('rssi',     d.wifi_rssi+' dBm');
+      set('mode',     d.mode==='ambil'?'Ambil RFID':'Kembalikan RFID');
+
+      const pct  = Math.min(Math.round(d.nilai_gas*100/4095), 100);
+      const fill = document.getElementById('gasfill-'+k);
+      if (fill) fill.style.width = pct+'%';
+      const gb = document.getElementById('gasbar-'+k);
+      if (gb)   gb.className = 'gas-wrap '+(d.ada_asap?'gas-warn':'gas-ok');
+      const ge  = document.getElementById('gas-'+k);
+      if (ge) {
+        ge.textContent = `${d.nilai_gas} / ${d.ambang_gas}`+(d.ada_asap?' ⚠ ALARM!':'');
+        ge.className = 'iot-val '+(d.ada_asap?'warn':'on');
+      }
+      const ts = document.getElementById('ts-'+k);
+      if (ts) ts.textContent = 'Update: '+d.updated_at;
+    });
+
+    document.getElementById('refreshStatus').textContent = '● Auto-refresh 3 detik';
+    document.getElementById('refreshStatus').className   = 'refresh-ind ok';
+    document.getElementById('lastUpdate').textContent    = 'Terakhir: '+new Date().toLocaleTimeString('id-ID');
+  } catch(e) {
+    document.getElementById('refreshStatus').textContent = '✕ Koneksi gagal';
+    document.getElementById('refreshStatus').className   = 'refresh-ind err';
+  }
+}
+setInterval(refreshIoT, 3000);
+</script>
+{% endblock %}

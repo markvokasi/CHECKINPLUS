@@ -1,0 +1,317 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Dashboard - Admin Checkin+ Hotels{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:28px;}
+.stat-card{background:white;border-radius:8px;padding:20px 22px;box-shadow:0 2px 12px rgba(0,0,0,0.06);border-left:4px solid var(--gold);position:relative;overflow:hidden;}
+.stat-card.red{border-left-color:var(--red);}
+.stat-card.green{border-left-color:var(--green);}
+.stat-card.orange{border-left-color:var(--orange);}
+.stat-card.blue{border-left-color:var(--blue);}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.stat-value{font-family:'Playfair Display',serif;font-size:30px;font-weight:900;color:var(--navy);}
+.stat-icon{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:32px;color:rgba(0,0,0,0.05);}
+
+.grid-2{display:grid;grid-template-columns:1.6fr 1fr;gap:20px;margin-bottom:20px;}
+
+.room-mini-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
+.room-mini{border-radius:6px;padding:14px 10px;text-align:center;border:1.5px solid var(--border);}
+.room-mini.checkin{border-color:#3182CE;background:#EBF8FF;}
+.room-mini.cleaning{border-color:#DD6B20;background:#FFFAF0;}
+.room-mini.available{border-color:#38A169;background:#F0FFF4;}
+.room-mini .rn{font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:var(--navy);}
+.room-mini .rs{font-size:10px;font-weight:700;margin-top:4px;}
+.room-mini.checkin .rs{color:#2b6cb0;}
+.room-mini.cleaning .rs{color:#c05621;}
+.room-mini.available .rs{color:#276749;}
+
+.chart-bar-wrap{margin-top:8px;}
+.chart-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:12px;}
+.chart-row .lbl{width:130px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.chart-bar-bg{flex:1;height:10px;background:#f0f0f0;border-radius:10px;overflow:hidden;}
+.chart-bar-fill{height:100%;border-radius:10px;transition:width 0.8s ease;}
+.chart-row .val{width:50px;text-align:right;font-weight:700;color:var(--navy);}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- STAT CARDS -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Total Booking</div>
+        <div class="stat-value">{{ total_bookings }}</div>
+        <i class="fas fa-calendar-check stat-icon"></i>
+    </div>
+    <div class="stat-card blue">
+        <div class="stat-label">Check In Aktif</div>
+        <div class="stat-value">{{ active_checkin }}</div>
+        <i class="fas fa-door-open stat-icon"></i>
+    </div>
+    <div class="stat-card orange">
+        <div class="stat-label">Menunggu Bayar</div>
+        <div class="stat-value">{{ pending_payment }}</div>
+        <i class="fas fa-clock stat-icon"></i>
+    </div>
+    <div class="stat-card red">
+        <div class="stat-label">Perlu Dibersihkan</div>
+        <div class="stat-value">{{ need_cleaning }}</div>
+        <i class="fas fa-broom stat-icon"></i>
+    </div>
+    <div class="stat-card green">
+        <div class="stat-label">Total Revenue</div>
+        <div class="stat-value" style="font-size:18px;">Rp {{ "{:,.0f}".format(total_revenue) }}</div>
+        <i class="fas fa-coins stat-icon"></i>
+    </div>
+</div>
+
+<div class="grid-2">
+    <!-- RECENT BOOKINGS -->
+    <div class="card">
+        <div class="card-title"><i class="fas fa-list-alt"></i> Booking Terbaru</div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Kode</th>
+                        <th>Nama</th>
+                        <th>Kamar</th>
+                        <th>Check-In</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for b in recent %}
+                <tr>
+                    <td><strong>{{ b.booking_code }}</strong></td>
+                    <td>{{ b.nama }}</td>
+                    <td><strong>{{ b.nomor_kamar }}</strong> <span style="font-size:11px;color:var(--muted);">{{ b.tipe_kamar }}</span></td>
+                    <td style="font-size:12px;">{{ b.checkin_date }}<br>{{ b.checkin_time }}</td>
+                    <td>
+                        {% if b.status == 'Menunggu Pembayaran' %}<span class="badge badge-menunggu">{{ b.status }}</span>
+                        {% elif b.status == 'Pembayaran Berhasil' %}<span class="badge badge-berhasil">{{ b.status }}</span>
+                        {% elif b.status == 'Check In' %}<span class="badge badge-checkin">{{ b.status }}</span>
+                        {% elif b.status == 'Menunggu Dibersihkan' %}<span class="badge badge-cleaning">{{ b.status }}</span>
+                        {% else %}<span class="badge badge-checkout">{{ b.status }}</span>{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                {% if not recent %}
+                <tr><td colspan="5" class="no-data"><i class="fas fa-inbox"></i> Belum ada data</td></tr>
+                {% endif %}
+                </tbody>
+            </table>
+        </div>
+        <div style="margin-top:14px;text-align:right;">
+            <a href="/admin/data-booking" style="font-size:13px;color:var(--gold);font-weight:700;text-decoration:none;">Lihat semua <i class="fas fa-arrow-right"></i></a>
+        </div>
+    </div>
+
+    <!-- ROOM STATUS OVERVIEW -->
+    <div class="card">
+        <div class="card-title"><i class="fas fa-door-open"></i> Status Kamar Saat Ini</div>
+        <div class="room-mini-grid">
+        {% for rs in room_statuses %}
+            {% if rs.status_kamar == 'Check In' %}
+            <div class="room-mini checkin"><div class="rn">{{ rs.nomor_kamar }}</div><div class="rs">Check In</div></div>
+            {% elif rs.status_kamar == 'Menunggu Dibersihkan' %}
+            <div class="room-mini cleaning"><div class="rn">{{ rs.nomor_kamar }}</div><div class="rs">Cleaning</div></div>
+            {% else %}
+            <div class="room-mini available"><div class="rn">{{ rs.nomor_kamar }}</div><div class="rs">Available</div></div>
+            {% endif %}
+        {% endfor %}
+        </div>
+        <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap;font-size:11px;">
+            <span style="display:flex;align-items:center;gap:5px;color:#2b6cb0;"><span style="width:10px;height:10px;border-radius:50%;background:#3182CE;display:inline-block;"></span>Check In</span>
+            <span style="display:flex;align-items:center;gap:5px;color:#c05621;"><span style="width:10px;height:10px;border-radius:50%;background:#DD6B20;display:inline-block;"></span>Perlu Dibersihkan</span>
+            <span style="display:flex;align-items:center;gap:5px;color:#276749;"><span style="width:10px;height:10px;border-radius:50%;background:#38A169;display:inline-block;"></span>Available</span>
+        </div>
+        <div style="margin-top:14px;text-align:right;">
+            <a href="/admin/room-status" style="font-size:13px;color:var(--gold);font-weight:700;text-decoration:none;">Kelola kamar <i class="fas fa-arrow-right"></i></a>
+        </div>
+    </div>
+</div>
+
+
+<!-- ESP32 AKTIF (Opsi B) -->
+<div class="card" style="margin-bottom:20px;">
+  <div class="card-title">
+    <i class="fas fa-microchip"></i> ESP32 Controller — Kamar Aktif
+    <span id="esp32StatusBadge" style="margin-left:auto;font-size:12px;padding:4px 12px;
+      border-radius:20px;font-weight:700;background:#e8f5e9;color:#276749;">
+      Memuat...
+    </span>
+  </div>
+  <div id="esp32ActivePanel" style="display:flex;align-items:center;gap:24px;flex-wrap:wrap;">
+    <div id="esp32KamarInfo" style="flex:1;min-width:220px;">
+      <div style="font-size:13px;color:var(--muted);">Sedang mengontrol:</div>
+      <div id="esp32KamarBesar" style="font-family:'Playfair Display',serif;font-size:36px;
+        font-weight:900;color:var(--navy);line-height:1.1;">—</div>
+      <div id="esp32TamuNama" style="font-size:13px;color:var(--muted);margin-top:2px;">Menunggu booking...</div>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <div style="text-align:center;background:#F8FAFD;border-radius:8px;padding:12px 20px;min-width:90px;">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Lampu</div>
+        <div id="esp32Lampu" style="font-size:20px;">—</div>
+      </div>
+      <div style="text-align:center;background:#F8FAFD;border-radius:8px;padding:12px 20px;min-width:90px;">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Pintu</div>
+        <div id="esp32Pintu" style="font-size:20px;">—</div>
+      </div>
+      <div style="text-align:center;background:#F8FAFD;border-radius:8px;padding:12px 20px;min-width:90px;">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">RFID</div>
+        <div id="esp32RFID" style="font-size:20px;">—</div>
+      </div>
+      <div style="text-align:center;background:#F8FAFD;border-radius:8px;padding:12px 20px;min-width:90px;">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Gas/Asap</div>
+        <div id="esp32Gas" style="font-size:20px;">—</div>
+      </div>
+    </div>
+    <div style="text-align:right;font-size:11px;color:var(--muted);" id="esp32UpdateTime"></div>
+  </div>
+</div>
+
+
+<!-- IoT STATUS RINGKASAN -->
+<div class="card" style="margin-bottom:0;">
+  <div class="card-title">
+    <i class="fas fa-microchip"></i> Status IoT Kamar
+    <span style="font-size:11px;font-weight:400;color:var(--muted);margin-left:auto;" id="iotLastUpdate"></span>
+    <a href="/admin/iot-monitor" style="font-size:12px;color:var(--gold);font-weight:700;text-decoration:none;margin-left:12px;">
+      Lihat detail <i class="fas fa-arrow-right"></i></a>
+  </div>
+  <div id="iotSummaryGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;">
+    {% for rs in room_statuses %}
+    {% set iot = iot_data.get(rs.nomor_kamar, {}) %}
+    <div style="border:1.5px solid var(--border);border-radius:8px;padding:12px 14px;
+         {% if iot.get('ada_asap') %}border-color:#E53E3E;background:#FFF5F5;{% endif %}"
+         id="iot-mini-{{ rs.nomor_kamar }}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-family:'Playfair Display',serif;font-size:17px;color:var(--navy);">{{ rs.nomor_kamar }}</strong>
+        <span style="font-size:11px;color:var(--muted);">{{ rs.tipe_kamar }}</span>
+      </div>
+      {% if iot %}
+      <div style="font-size:12px;line-height:1.8;color:var(--text);">
+        <span id="mini-lampu-{{ rs.nomor_kamar }}" style="color:{% if iot.lampu_kipas %}#38A169{% else %}#A0AEC0{% endif %};">
+          <i class="fas fa-lightbulb"></i> {% if iot.lampu_kipas %}Nyala{% else %}Mati{% endif %}</span><br>
+        <span id="mini-rfid-{{ rs.nomor_kamar }}" style="color:{% if iot.rfid_aktif %}#3182CE{% else %}#A0AEC0{% endif %};">
+          <i class="fas fa-id-card"></i> {% if iot.rfid_aktif %}RFID Aktif{% else %}RFID Off{% endif %}</span><br>
+        {% if iot.ada_asap %}
+        <span style="color:#E53E3E;font-weight:700;" id="mini-gas-{{ rs.nomor_kamar }}">
+          <i class="fas fa-fire"></i> ⚠ ALARM ASAP!</span>
+        {% else %}
+        <span style="color:#A0AEC0;" id="mini-gas-{{ rs.nomor_kamar }}">
+          <i class="fas fa-wind"></i> Gas: {{ iot.nilai_gas }}</span>
+        {% endif %}
+      </div>
+      {% else %}
+      <div style="font-size:11px;color:#A0AEC0;padding:4px 0;">
+        <i class="fas fa-plug"></i> Offline
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Halaman auto-reload tiap 60 detik
+setTimeout(() => location.reload(), 60000);
+
+// Refresh data IoT di panel ringkasan tiap 5 detik (tanpa reload halaman)
+async function refreshIoTMini() {
+  try {
+    const res = await fetch('/admin/api/iot-status');
+    const rows = await res.json();
+    const iot = {};
+    rows.forEach(r => iot[r.nomor_kamar] = r);
+    Object.keys(iot).forEach(k => {
+      const d = iot[k];
+      const mini = document.getElementById('iot-mini-'+k);
+      if (!mini) return;
+      mini.style.borderColor = d.ada_asap ? '#E53E3E' : '#E3E8F0';
+      mini.style.background  = d.ada_asap ? '#FFF5F5' : '';
+      const el = (id) => document.getElementById(id+'-'+k);
+      if (el('mini-lampu')) {
+        el('mini-lampu').innerHTML = `<i class="fas fa-lightbulb"></i> ${d.lampu_kipas?'Nyala':'Mati'}`;
+        el('mini-lampu').style.color = d.lampu_kipas ? '#38A169':'#A0AEC0';
+      }
+      if (el('mini-rfid')) {
+        el('mini-rfid').innerHTML = `<i class="fas fa-id-card"></i> ${d.rfid_aktif?'RFID Aktif':'RFID Off'}`;
+        el('mini-rfid').style.color = d.rfid_aktif ? '#3182CE':'#A0AEC0';
+      }
+      if (el('mini-gas')) {
+        el('mini-gas').innerHTML = d.ada_asap
+          ? `<i class="fas fa-fire"></i> ⚠ ALARM ASAP!`
+          : `<i class="fas fa-wind"></i> Gas: ${d.nilai_gas}`;
+        el('mini-gas').style.color = d.ada_asap ? '#E53E3E':'#A0AEC0';
+      }
+    });
+    const u = document.getElementById('iotLastUpdate');
+    if (u) u.textContent = 'Update: '+new Date().toLocaleTimeString('id-ID');
+  } catch(e) {}
+}
+setInterval(refreshIoTMini, 5000);
+refreshIoTMini();
+
+// Refresh panel ESP32 aktif tiap 5 detik
+async function refreshESP32Panel() {
+  try {
+    const res  = await fetch('/admin/api/iot-status');
+    const rows = await res.json();
+    const ka   = await fetch('/admin/api/kamar-aktif-esp32');
+    const aktif = await ka.json();
+
+    // Kamar aktif
+    const kamarEl   = document.getElementById('esp32KamarBesar');
+    const tamuEl    = document.getElementById('esp32TamuNama');
+    const badgeEl   = document.getElementById('esp32StatusBadge');
+
+    if (aktif.ada_booking) {
+      if (kamarEl) kamarEl.textContent = 'Kamar ' + aktif.nomor_kamar;
+      if (tamuEl)  tamuEl.textContent  = aktif.nama + ' · Checkout: ' + aktif.checkout_time;
+      if (badgeEl) {
+        badgeEl.textContent   = '● Online';
+        badgeEl.style.background = '#e8f5e9';
+        badgeEl.style.color      = '#276749';
+      }
+      // Data IoT kamar aktif
+      const iot = rows.find(r => r.nomor_kamar === aktif.nomor_kamar) || {};
+      const set = (id, val) => { const e=document.getElementById(id); if(e) e.innerHTML=val; };
+      set('esp32Lampu', iot.lampu_kipas
+        ? '<span style="color:#38A169;font-weight:700;">NYALA<br>●</span>'
+        : '<span style="color:#A0AEC0;">MATI<br>○</span>');
+      set('esp32Pintu', iot.pintu_terbuka
+        ? '<span style="color:#38A169;font-weight:700;">BUKA<br>●</span>'
+        : '<span style="color:#A0AEC0;">KUNCI<br>○</span>');
+      set('esp32RFID', iot.rfid_aktif
+        ? `<span style="color:#3182CE;font-weight:700;">AKTIF<br><small style="font-size:10px;">${iot.rfid_sisa_dtk}s</small></span>`
+        : '<span style="color:#A0AEC0;">OFF<br>○</span>');
+      set('esp32Gas', iot.ada_asap
+        ? '<span style="color:#E53E3E;font-weight:700;">⚠<br>ALARM</span>'
+        : `<span style="color:#A0AEC0;">${iot.nilai_gas||0}<br><small style="font-size:10px;">/${iot.ambang_gas||1500}</small></span>`);
+    } else {
+      if (kamarEl) kamarEl.textContent = '—';
+      if (tamuEl)  tamuEl.textContent  = 'Menunggu booking...';
+      if (badgeEl) {
+        badgeEl.textContent   = '○ Standby';
+        badgeEl.style.background = '#F8FAFD';
+        badgeEl.style.color      = '#A0AEC0';
+      }
+      ['esp32Lampu','esp32Pintu','esp32RFID','esp32Gas'].forEach(id=>{
+        const e=document.getElementById(id); if(e) e.textContent='—';
+      });
+    }
+    const u = document.getElementById('esp32UpdateTime');
+    if (u) u.textContent = 'Update: ' + new Date().toLocaleTimeString('id-ID');
+  } catch(e) {}
+}
+setInterval(refreshESP32Panel, 5000);
+refreshESP32Panel();
+</script>
+{% endblock %}

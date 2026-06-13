@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Checkin+ Hotels{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --navy: #1B2A4A;
+            --gold: #C9A84C;
+            --gold-light: #D4B56A;
+            --white: #ffffff;
+            --gray: #f5f5f5;
+            --text-dark: #1B2A4A;
+            --text-muted: #666;
+            --border: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            color: var(--text-dark);
+            background: #fff;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            height: 64px;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(201,168,76,0.2);
+        }
+
+        .navbar-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .logo-box {
+            background: var(--gold);
+            padding: 6px 10px;
+            border-radius: 4px;
+        }
+
+        .logo-box span {
+            font-family: 'Playfair Display', serif;
+            font-weight: 900;
+            font-size: 14px;
+            color: var(--navy);
+            letter-spacing: 1px;
+        }
+
+        .logo-sub {
+            font-size: 8px;
+            display: block;
+            text-align: center;
+            letter-spacing: 3px;
+            color: var(--navy);
+        }
+
+        .navbar-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .navbar-links a {
+            text-decoration: none;
+            color: var(--navy);
+            font-size: 14px;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            padding-bottom: 4px;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .navbar-links a:hover,
+        .navbar-links a.active {
+            font-weight: 700;
+            border-bottom-color: var(--gold);
+        }
+
+        /* FOOTER */
+        footer {
+            background: var(--navy);
+            color: var(--white);
+            padding: 48px 80px 32px;
+        }
+
+        .footer-inner {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1.5fr;
+            gap: 40px;
+            margin-bottom: 32px;
+        }
+
+        .footer-brand .logo-box { margin-bottom: 12px; display: inline-block; }
+        .footer-brand p { font-size: 12px; color: rgba(255,255,255,0.6); line-height: 1.6; }
+
+        .footer-col h4 { font-size: 12px; font-weight: 700; margin-bottom: 16px; color: rgba(255,255,255,0.7); letter-spacing: 1px; }
+        .footer-col ul { list-style: none; }
+        .footer-col ul li { margin-bottom: 8px; }
+        .footer-col ul li a { color: rgba(255,255,255,0.6); text-decoration: none; font-size: 13px; transition: color 0.2s; }
+        .footer-col ul li a:hover { color: var(--gold); }
+
+        .footer-social { display: flex; flex-direction: column; gap: 8px; }
+        .footer-social a { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.6); text-decoration: none; font-size: 13px; transition: color 0.2s; }
+        .footer-social a:hover { color: var(--gold); }
+
+        .footer-newsletter h4 { font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.7); margin-bottom: 12px; letter-spacing: 1px; }
+        .newsletter-form { display: flex; gap: 0; }
+        .newsletter-form input {
+            flex: 1;
+            padding: 10px 14px;
+            border: none;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 13px;
+            outline: none;
+        }
+        .newsletter-form input::placeholder { color: rgba(255,255,255,0.4); }
+        .newsletter-form button {
+            padding: 10px 16px;
+            background: var(--gold);
+            color: var(--navy);
+            border: none;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .footer-divider {
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .footer-peak {
+            width: 0;
+            height: 0;
+            border-left: 40px solid transparent;
+            border-right: 40px solid transparent;
+            border-top: 30px solid var(--navy);
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        footer { position: relative; }
+
+        /* PAGE HERO */
+        .page-hero {
+            background: var(--navy);
+            padding: 120px 80px 40px;
+            text-align: center;
+        }
+
+        .page-hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 40px;
+            font-weight: 900;
+            color: var(--white);
+            letter-spacing: 4px;
+        }
+
+        /* ALERTS */
+        .alert {
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+        .alert-error { background: #fee; color: #c00; border: 1px solid #fcc; }
+        .alert-success { background: #efe; color: #060; border: 1px solid #cfc; }
+        .alert-warning { background: #fff3cd; color: #856404; border: 1px solid #ffc107; }
+
+        /* MODAL */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: white;
+            border-radius: 8px;
+            padding: 40px;
+            max-width: 480px;
+            width: 90%;
+            text-align: center;
+        }
+        .modal-box h2 {
+            font-family: 'Playfair Display', serif;
+            color: var(--navy);
+            margin-bottom: 12px;
+        }
+        .modal-box p { color: var(--text-muted); margin-bottom: 24px; font-size: 14px; line-height: 1.6; }
+        .modal-actions { display: flex; gap: 12px; justify-content: center; }
+        .btn { padding: 12px 28px; border: none; border-radius: 4px; font-size: 14px; font-weight: 700; cursor: pointer; transition: opacity 0.2s; letter-spacing: 1px; }
+        .btn:hover { opacity: 0.85; }
+        .btn-gold { background: var(--gold); color: var(--navy); }
+        .btn-navy { background: var(--navy); color: white; }
+        .btn-outline { background: transparent; border: 2px solid var(--navy); color: var(--navy); }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="/" class="navbar-logo">
+        <div class="logo-box">
+            <span>CHECKIN+<br><span class="logo-sub">HOTELS</span></span>
+        </div>
+    </a>
+    <ul class="navbar-links">
+        <li><a href="/" class="{% if request.endpoint == 'home' %}active{% endif %}">Home</a></li>
+        <li><a href="/daftar-kamar" class="{% if request.endpoint == 'daftar_kamar' %}active{% endif %}">Daftar Kamar</a></li>
+        <li><a href="/data-booking" class="{% if request.endpoint == 'data_booking' %}active{% endif %}">Data Booking</a></li>
+        <li><a href="/notifikasi" class="{% if request.endpoint == 'notifikasi' %}active{% endif %}">Notifikasi</a></li>
+    </ul>
+</nav>
+
+{% block content %}{% endblock %}
+
+<footer>
+    <div style="text-align:center; margin-bottom: 20px;">
+        <div style="width:0;height:0;border-left:50px solid transparent;border-right:50px solid transparent;border-top:35px solid #fff;display:inline-block;"></div>
+    </div>
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <div class="logo-box" style="background:var(--gold);padding:6px 10px;border-radius:4px;margin-bottom:12px;">
+                <span style="font-family:'Playfair Display',serif;font-weight:900;font-size:13px;color:var(--navy);">CHECKIN+<br><span style="font-size:7px;letter-spacing:3px;">HOTELS</span></span>
+            </div>
+            <p>Jl. Malioboro No.123, Yogyakarta, Indonesia<br>(0274) 123456<br>reservationgroup3@smarthotel.co.id</p>
+        </div>
+        <div class="footer-col">
+            <h4>MENU</h4>
+            <ul>
+                <li><a href="#">About Us</a></li>
+                <li><a href="#">Contact</a></li>
+                <li><a href="#">Terms & Conditions</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>SOCIAL</h4>
+            <div class="footer-social">
+                <a href="#"><i class="fab fa-facebook"></i> Facebook</a>
+                <a href="#"><i class="fab fa-twitter"></i> Twitter</a>
+                <a href="#"><i class="fab fa-instagram"></i> Instagram</a>
+            </div>
+        </div>
+        <div class="footer-newsletter">
+            <h4>SUBSCRIBE TO OUR NEWSLETTER</h4>
+            <div class="newsletter-form">
+                <input type="email" placeholder="Email Address">
+                <button>OK</button>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- Notification Modal -->
+<div class="modal-overlay" id="checkoutModal">
+    <div class="modal-box">
+        <h2>⏰ Peringatan Checkout</h2>
+        <p id="checkoutModalMsg">Dalam beberapa waktu lagi, waktu booking kamar hotel anda habis!</p>
+        <div style="background:#f9f5ec;padding:16px;border-radius:6px;margin-bottom:20px;text-align:left;">
+            <p style="font-size:13px;color:#666;margin-bottom:4px;">Nomor Kamar</p>
+            <p id="modalKamar" style="font-weight:700;color:var(--navy);font-size:18px;"></p>
+            <p style="font-size:13px;color:#666;margin-top:10px;margin-bottom:4px;">Sisa Waktu</p>
+            <p id="modalSisa" style="font-weight:700;color:#c00;font-size:16px;"></p>
+            <p style="font-size:13px;color:#666;margin-top:10px;margin-bottom:4px;">Waktu Checkout</p>
+            <p id="modalCheckout" style="font-weight:700;color:var(--navy);"></p>
+        </div>
+        <div class="modal-actions" id="modalActions">
+            <button class="btn btn-gold" id="btnExtend" onclick="doExtend()">Extend Room</button>
+            <button class="btn btn-navy" onclick="closeModal()">OK</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentWarning = null;
+let shownWarnings = new Set();
+
+function formatTime(seconds) {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+    return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+async function checkNotifications() {
+    const email = localStorage.getItem('userEmail');
+    if (!email) return;
+    
+    try {
+        const res = await fetch(`/api/check-near-checkout?email=${encodeURIComponent(email)}`);
+        const warnings = await res.json();
+        
+        for (const w of warnings) {
+            if (!shownWarnings.has(w.booking_code)) {
+                shownWarnings.add(w.booking_code);
+                currentWarning = w;
+                showCheckoutModal(w);
+                break;
+            }
+        }
+    } catch(e) {}
+}
+
+function showCheckoutModal(w) {
+    document.getElementById('modalKamar').textContent = w.nomor_kamar;
+    document.getElementById('modalSisa').textContent = formatTime(w.sisa_waktu);
+    document.getElementById('modalCheckout').textContent = w.checkout_time;
+    
+    const btnExtend = document.getElementById('btnExtend');
+    if (w.can_extend) {
+        btnExtend.style.display = 'inline-block';
+    } else {
+        btnExtend.style.display = 'none';
+    }
+    
+    document.getElementById('checkoutModal').classList.add('active');
+}
+
+function closeModal() {
+    document.getElementById('checkoutModal').classList.remove('active');
+}
+
+async function doExtend() {
+    if (!currentWarning) return;
+    closeModal();
+    window.location.href = `/extend/${currentWarning.booking_code}`;
+}
+
+// Check every 2 minutes
+setInterval(checkNotifications, 120000);
+setTimeout(checkNotifications, 3000);
+</script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

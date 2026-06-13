@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Booking Berhasil - Checkin+ Hotels{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-hero { background:var(--navy); padding:100px 80px 40px; text-align:center; }
+    .page-hero h1 { font-family:'Playfair Display',serif; font-size:40px; font-weight:900; color:white; letter-spacing:4px; }
+
+    .success-section { padding:60px 80px; max-width:700px; margin:0 auto; }
+
+    .success-banner {
+        text-align:center; padding:32px; background:linear-gradient(135deg,#e8f5e9,#f1f8e9);
+        border:2px solid #a5d6a7; border-radius:4px; margin-bottom:40px;
+    }
+    .success-banner i { font-size:48px; color:#2e7d32; margin-bottom:16px; display:block; }
+    .success-banner h2 { font-family:'Playfair Display',serif; font-size:28px; color:#1b5e20; font-weight:900; margin-bottom:8px; }
+    .success-banner p { color:#388e3c; font-size:14px; }
+
+    .info-grid { display:grid; gap:0; border:1px solid var(--border); margin-bottom:24px; }
+    .info-row {
+        display:grid; grid-template-columns:180px 1fr;
+        border-bottom:1px solid var(--border);
+    }
+    .info-row:last-child { border-bottom:none; }
+    .info-label { padding:14px 16px; background:#f9f9f9; font-size:12px; color:var(--text-muted); font-weight:700; letter-spacing:0.5px; text-transform:uppercase; display:flex; align-items:center; }
+    .info-value { padding:14px 16px; font-size:14px; color:var(--text-dark); font-weight:400; display:flex; align-items:center; }
+    .info-value strong { font-weight:700; }
+
+    .otp-box {
+        background:var(--navy); color:white; padding:28px; text-align:center; margin:24px 0; border-radius:4px;
+    }
+    .otp-box p { font-size:12px; letter-spacing:2px; text-transform:uppercase; opacity:0.7; margin-bottom:12px; }
+    .otp-code { font-family:'Playfair Display',serif; font-size:44px; font-weight:900; letter-spacing:12px; color:var(--gold); }
+    .otp-hint { font-size:12px; opacity:0.6; margin-top:12px; line-height:1.6; }
+
+    .status-badge {
+        display:inline-block; padding:6px 16px; border-radius:20px; font-size:12px; font-weight:700; letter-spacing:1px;
+    }
+    .status-menunggu { background:#fff3cd; color:#856404; }
+    .status-berhasil { background:#d4edda; color:#155724; }
+    .status-checkin { background:#cce5ff; color:#004085; }
+    .status-checkout { background:#e2e3e5; color:#383d41; }
+
+    .action-row { display:flex; gap:12px; margin-top:32px; }
+    .btn-primary { flex:1; padding:14px; background:var(--gold); color:var(--navy); border:none; font-weight:700; font-size:13px; letter-spacing:2px; cursor:pointer; text-decoration:none; text-align:center; display:block; }
+    .btn-secondary { flex:1; padding:14px; background:transparent; border:2px solid var(--navy); color:var(--navy); font-weight:700; font-size:13px; letter-spacing:2px; cursor:pointer; text-decoration:none; text-align:center; display:block; }
+    .btn-primary:hover { background:var(--gold-light); }
+    .btn-secondary:hover { background:var(--navy); color:white; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="padding-top:0;">
+    <div class="page-hero"><h1>BOOKING</h1></div>
+
+    <div class="success-section">
+        <div class="success-banner">
+            <i class="fas fa-check-circle"></i>
+            <h2>BOOKING SUCCESSFUL!</h2>
+            <p>Reservasi Anda telah berhasil dikonfirmasi. Simpan kode OTP di bawah untuk membuka loker.</p>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-row">
+                <div class="info-label">Nama</div>
+                <div class="info-value">{{ booking.nama }}</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Email</div>
+                <div class="info-value">{{ booking.email }}</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Check-In</div>
+                <div class="info-value"><strong>{{ booking.checkin_date }} {{ booking.checkin_time }}</strong></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Check-Out</div>
+                <div class="info-value"><strong>{{ booking.checkout_time }}</strong></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Tipe Kamar</div>
+                <div class="info-value">{{ booking.tipe_kamar }}</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Nomor Kamar</div>
+                <div class="info-value"><strong>{{ booking.nomor_kamar }}</strong></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Lama Menginap</div>
+                <div class="info-value">{{ booking.lama_menginap }} malam</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Metode Pembayaran</div>
+                <div class="info-value">QRIS</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Total Pembayaran</div>
+                <div class="info-value"><strong>Rp {{ "{:,.0f}".format(booking.total_pembayaran) }}</strong></div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Status</div>
+                <div class="info-value">
+                    <span class="status-badge status-berhasil">{{ booking.status }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="otp-box">
+            <p>Kode OTP Locker</p>
+            <div class="otp-code">{{ booking.otp_locker }}</div>
+            <p class="otp-hint">Gunakan kode OTP tersebut untuk membuka loker hotel dan mengambil kartu RFID Anda.</p>
+        </div>
+
+        <div class="action-row">
+            <a href="/data-booking" class="btn-primary">LIHAT DATA BOOKING</a>
+            <a href="/" class="btn-secondary">KEMBALI KE HOME</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Save email to localStorage for notifications
+localStorage.setItem('userEmail', '{{ booking.email }}');
+</script>
+{% endblock %}
